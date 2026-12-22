@@ -1,24 +1,65 @@
 import { useEffect, useRef, useState } from "react";
 
-const STARTER_PROMPTS = [
-  "MERN & PHP experience?",
-  "AI & Automation skills?",
-  "Show best projects",
+const QUICK_PROMPTS = [
+  "MERN & PHP skills?",
+  "AI & Automation?",
+  "Show projects",
   "Certifications?",
   "Available to hire?"
 ];
 
+const INITIAL_MESSAGE = {
+  role: "ai",
+  text:
+    "⚡ Welcome! I am Waleed Core AI (v2.7), Waleed Akhtar's portfolio intelligence assistant.\n\n" +
+    "• Full-Stack Mastery: MERN Stack (React, Node, Express, MongoDB) & PHP / MySQL\n" +
+    "• 2027 Edge: AI Integration, Prompt Workflows & Task Automation\n" +
+    "• Verified Credentials: Meta Front-End, NAVTTC & Google DevTools\n\n" +
+    "Select a quick topic below or ask me anything directly:"
+};
+
+function hasWord(text, words) {
+  return words.some((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
+}
+
+function localAnswer(question, projects = []) {
+  const q = (question || "").trim().toLowerCase();
+  if (hasWord(q, ["hi", "hello", "hey", "salam", "assalam", "aoa"])) {
+    return "Hello! Welcome to Waleed's portfolio. Ask me about his MERN, PHP/MySQL, AI & Automation work, projects, or hiring availability!";
+  }
+  if (hasWord(q, ["hire", "available", "availability", "job", "freelance", "work", "open", "remote", "rate", "price"])) {
+    return "Yes, Waleed is open to full-time, remote, and freelance opportunities!\n\n• Email: waleedmaxeed63@gmail.com\n• Focus: Full-Stack (MERN / PHP) & AI Automation.";
+  }
+  if (hasWord(q, ["php", "mysql", "sql"])) {
+    return "Yes! Alongside MERN, Waleed builds full-stack apps with PHP & MySQL — relational schemas, server-side logic, auth, and CRUD systems.";
+  }
+  if (hasWord(q, ["ai", "automation", "automate", "llm", "chatbot", "workflow"])) {
+    return "Waleed integrates AI APIs, prompt workflows, webhooks, and task automation into modern web applications.";
+  }
+  if (hasWord(q, ["mern", "react", "node", "express", "mongodb", "firebase", "skills", "stack"])) {
+    return "Core Stack:\n• Frontend: React 19, JS (ES6+), HTML/CSS, Bootstrap\n• Backend: Node.js, Express, PHP, REST APIs, JWT\n• DB: MongoDB, MySQL, Firestore.";
+  }
+  if (hasWord(q, ["project", "projects", "work", "demo"])) {
+    const names = projects.slice(0, 4).map((p) => `• ${p.title}`).join("\n");
+    return names
+      ? `Live projects on this portfolio:\n${names}\n\nClick any card in Projects to open its Case Study!`
+      : "Scroll to the Projects section and click any card to view its Architecture & Case Study.";
+  }
+  if (hasWord(q, ["cert", "certs", "certification", "certifications", "meta", "navttc", "google"])) {
+    return "Verified Credentials:\n• Meta Front-End Developer (Nov 2025)\n• NAVTTC Web Development (Sep–Nov 2025)\n• Google Chrome DevTools User (Jan 2026)";
+  }
+  if (hasWord(q, ["contact", "email", "linkedin", "github", "resume", "cv"])) {
+    return "Reach Waleed at waleedmaxeed63@gmail.com, GitHub (@waleed666-max), or download his Resume PDF from the Hero section.";
+  }
+  return "Waleed Akhtar is a Full-Stack Software Engineer (MERN · PHP/MySQL · AI & Automation). Ask about his skills, projects, certifications, or hiring availability!";
+}
+
 export default function AiCopilot({ open, onOpen, onClose, onOpenTerminal, projects = [] }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      role: "ai",
-      text: "Hi! I'm Waleed's Portfolio Copilot. Ask me about his MERN, PHP/MySQL, AI & automation work, or jump to any section."
-    }
-  ]);
-  const [copied, setCopied] = useState(false);
+  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const inputRef = useRef(null);
+  const scrollRef = useRef(null);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -36,9 +77,15 @@ export default function AiCopilot({ open, onOpen, onClose, onOpenTerminal, proje
 
   useEffect(() => {
     if (open) {
-      setTimeout(() => inputRef.current?.focus(), 40);
+      setTimeout(() => inputRef.current?.focus(), 60);
     }
   }, [open]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages, loading, open]);
 
   async function askQuestion(qText) {
     const q = qText.trim();
@@ -61,128 +108,152 @@ export default function AiCopilot({ open, onOpen, onClose, onOpenTerminal, proje
           }))
         })
       });
+      if (!res.ok) throw new Error("api");
       const data = await res.json();
       setMessages((prev) => [
         ...prev,
-        {
-          role: "ai",
-          text: data?.answer || "Waleed is a Full-Stack Engineer (MERN, PHP/MySQL, AI & Automation). Reach him at waleedmaxeed63@gmail.com."
-        }
+        { role: "ai", text: data?.answer || localAnswer(q, projects) }
       ]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        {
-          role: "ai",
-          text: "Waleed builds full-stack apps with MERN, PHP & MySQL, Firebase, and AI automation. Reach him at waleedmaxeed63@gmail.com."
-        }
+        { role: "ai", text: localAnswer(q, projects) }
       ]);
     } finally {
       setLoading(false);
     }
   }
 
-  function jumpTo(id) {
-    onClose();
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  }
-
-  function copyEmail() {
-    navigator.clipboard?.writeText("waleedmaxeed63@gmail.com");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+  function handleReset() {
+    setMessages([INITIAL_MESSAGE]);
   }
 
   return (
     <>
       <button
         type="button"
-        className="ai-fab"
-        onClick={onOpen}
-        aria-label="Open Ask AI Copilot"
+        className={`ai-fab ${open ? "is-open" : ""}`}
+        onClick={() => (open ? onClose() : onOpen())}
+        aria-label={open ? "Close AI Assistant" : "Open Ask AI Assistant"}
       >
         <span className="ai-fab-dot" />
-        <span>Ask AI</span>
+        <span>{open ? "Close AI" : "Ask AI"}</span>
         <kbd>⌘K</kbd>
       </button>
 
       {open && (
-        <div
-          className="cmd-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) onClose();
-          }}
-        >
-          <div className="cmd-modal" role="dialog" aria-label="AI Portfolio Copilot and Command Palette">
-            <div className="cmd-head">
-              <span className="cmd-badge">AI COPILOT</span>
-              <input
-                ref={inputRef}
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") askQuestion(input);
-                }}
-                placeholder="Ask anything about Waleed (MERN, PHP/MySQL, AI, projects)..."
-              />
-              <button type="button" className="cmd-esc" onClick={onClose}>
-                Esc
-              </button>
-            </div>
-
-            <div className="cmd-body">
-              <div className="cmd-prompts">
-                {STARTER_PROMPTS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    className="cmd-prompt-chip"
-                    onClick={() => askQuestion(p)}
-                  >
-                    {p}
-                  </button>
-                ))}
+        <section className="chat-dock" role="dialog" aria-label="Waleed Core AI Chat">
+          {/* Top macOS-style Header */}
+          <div className="chat-dock-head">
+            <div className="chat-dock-title-wrap">
+              <div className="term-dots chat-dots">
+                <span className="dot-red" />
+                <span className="dot-yellow" />
+                <span className="dot-green" />
               </div>
-
-              <div className="cmd-messages">
-                {messages.map((m, idx) => (
-                  <div key={idx} className={`cmd-msg ${m.role === "user" ? "is-user" : "is-ai"}`}>
-                    <span className="cmd-msg-role">{m.role === "user" ? "You" : "Waleed AI"}</span>
-                    <p>{m.text}</p>
-                  </div>
-                ))}
-                {loading && (
-                  <div className="cmd-msg is-ai">
-                    <span className="cmd-msg-role">Waleed AI</span>
-                    <p>Thinking…</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="cmd-actions">
-                <span className="cmd-actions-label">Quick Actions</span>
-                <div className="cmd-actions-row">
-                  <button type="button" onClick={() => jumpTo("projects")}>Projects</button>
-                  <button type="button" onClick={() => jumpTo("skills")}>Skills</button>
-                  <button type="button" onClick={() => jumpTo("contact")}>Contact</button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenTerminal();
-                    }}
-                  >
-                    &gt;_ Terminal
-                  </button>
-                  <button type="button" onClick={copyEmail}>
-                    {copied ? "Copied Email!" : "Copy Email"}
-                  </button>
+              <div className="chat-dock-brand">
+                <div className="chat-dock-name">
+                  WALEED CORE AI <span className="chat-ver">v2.7</span>
+                </div>
+                <div className="chat-dock-sub">
+                  <span className="chat-live-dot" /> Portfolio Grounded · Full-Stack
                 </div>
               </div>
             </div>
+
+            <div className="chat-dock-head-btns">
+              <button
+                type="button"
+                className="chat-icon-btn"
+                onClick={() => {
+                  onClose();
+                  onOpenTerminal();
+                }}
+                title="Open Terminal Mode"
+                aria-label="Open Terminal Mode"
+              >
+                &gt;_
+              </button>
+              <button
+                type="button"
+                className="chat-icon-btn"
+                onClick={handleReset}
+                title="Reset chat"
+                aria-label="Reset chat"
+              >
+                ↻
+              </button>
+              <button
+                type="button"
+                className="chat-icon-btn"
+                onClick={onClose}
+                title="Close (Esc)"
+                aria-label="Close chat"
+              >
+                ✕
+              </button>
+            </div>
           </div>
-        </div>
+
+          {/* Status Strip */}
+          <div className="chat-status-strip">
+            <span>⚡ MERN · PHP/MySQL · AI</span>
+            <span className="chat-status-right">Instant · Smart Engine</span>
+          </div>
+
+          {/* Messages */}
+          <div className="chat-dock-body" ref={scrollRef}>
+            {messages.map((m, idx) => (
+              <div key={idx} className={`chat-bubble ${m.role === "user" ? "is-user" : "is-ai"}`}>
+                <p>{m.text}</p>
+              </div>
+            ))}
+            {loading && (
+              <div className="chat-bubble is-ai">
+                <p className="chat-typing">Thinking…</p>
+              </div>
+            )}
+          </div>
+
+          {/* Quick Prompt Strip */}
+          <div className="chat-quick-strip">
+            {QUICK_PROMPTS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="chat-quick-chip"
+                onClick={() => askQuestion(p)}
+              >
+                ⚡ {p}
+              </button>
+            ))}
+          </div>
+
+          {/* Input Bar */}
+          <form
+            className="chat-input-bar"
+            onSubmit={(e) => {
+              e.preventDefault();
+              askQuestion(input);
+            }}
+          >
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about skills, PHP, MERN, projects, hiring..."
+            />
+            <button
+              type="submit"
+              className="chat-send-btn"
+              disabled={loading || !input.trim()}
+              aria-label="Send message"
+            >
+              ↑
+            </button>
+          </form>
+        </section>
       )}
     </>
   );
