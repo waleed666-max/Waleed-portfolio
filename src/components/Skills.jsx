@@ -27,10 +27,10 @@ const SKILL_GROUPS = [
       </svg>
     ),
     bars: [
-      { name: "Node.js", level: 80 },
-      { name: "Express.js", level: 78 },
-      { name: "REST APIs", level: 82 },
-      { name: "JWT Auth", level: 81 }
+      { name: "Node.js", level: 82, tag: "MERN" },
+      { name: "Express.js", level: 80, tag: "REST APIs" },
+      { name: "PHP", level: 82, tag: "Full-Stack" },
+      { name: "JWT Auth & Security", level: 82, tag: "Auth" }
     ]
   },
   {
@@ -43,27 +43,40 @@ const SKILL_GROUPS = [
       </svg>
     ),
     bars: [
-      { name: "MongoDB", level: 90 },
-      { name: "Mongoose", level: 85 },
-      { name: "Firebase / Firestore", level: 75 }
+      { name: "MongoDB", level: 90, tag: "NoSQL" },
+      { name: "MySQL", level: 84, tag: "Relational" },
+      { name: "Mongoose", level: 85, tag: "ODM" },
+      { name: "Firebase / Firestore", level: 78, tag: "Real-Time" }
     ]
   },
   {
-    title: "Tools & Plateforms",
+    title: "AI & Automation",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    ),
+    bars: [
+      { name: "AI-Assisted Engineering", level: 90, tag: "2027 Edge" },
+      { name: "Workflow Automation", level: 85, tag: "Automation" },
+      { name: "AI API & Prompt Design", level: 84, tag: "LLMs" },
+      { name: "Webhooks & Integrations", level: 82, tag: "Pipelines" }
+    ]
+  },
+  {
+    title: "Tools & Platforms",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
         <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z" />
       </svg>
     ),
     bars: [
-      { name: "Git & GitHub", level: 85 },
+      { name: "Git & GitHub", level: 86 },
       { name: "VS Code", level: 90 },
-       { name: "Chrome DevTools", level: 88 },
-       { name: "Claude Coding", level: 88 },
-      { name: "Postman", level: 78 },
-      { name: "npm", level: 80 }
-      
-  
+      { name: "Chrome DevTools", level: 88 },
+      { name: "Postman", level: 80 },
+      { name: "Vercel & npm", level: 82 }
     ]
   },
     {
@@ -90,6 +103,7 @@ const SKILL_GROUPS = [
 export default function Skills() {
   const sectionRef = useRef(null);
   const [visible, setVisible] = useState(false);
+  const [filter, setFilter] = useState("All");
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -101,22 +115,41 @@ export default function Skills() {
           observer.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.18 }
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  const categories = ["All", ...SKILL_GROUPS.map((g) => g.title)];
+  const displayedGroups =
+    filter === "All"
+      ? SKILL_GROUPS
+      : SKILL_GROUPS.filter((g) => g.title === filter);
 
   return (
     <section className="section" id="skills" ref={sectionRef}>
       <div className="wrap">
         <div className="section-head">
           <span className="section-num">03</span>
-          <h2>Skills</h2>
+          <h2>Skills &amp; Stack</h2>
+        </div>
+
+        <div className="skill-filter-bar" role="tablist" aria-label="Filter skills by category">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`skill-filter-pill ${filter === cat ? "active" : ""}`}
+              onClick={() => setFilter(cat)}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
 
         <div className="skills-bars-grid">
-          {SKILL_GROUPS.map((group) => (
+          {displayedGroups.map((group) => (
             <div className="skill-panel" key={group.title}>
               <div className="skill-panel-head">
                 <div className="skill-card-icon">{group.icon}</div>
@@ -128,7 +161,7 @@ export default function Skills() {
                   <div className="bar-item" key={s.name}>
                     <div className="bar-item-top">
                       <span>{s.name}</span>
-                      
+                      {s.tag && <span className="skill-mini-tag">{s.tag}</span>}
                     </div>
                     <div className="bar-track">
                       <div

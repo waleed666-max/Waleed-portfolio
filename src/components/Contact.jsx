@@ -4,6 +4,13 @@ export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState({ text: "", color: "" });
   const [sending, setSending] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  function handleCopyEmail() {
+    navigator.clipboard?.writeText("waleedmaxeed63@gmail.com");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -89,6 +96,14 @@ async function handleSubmit(e) {
                 <path d="m3 6 9 6 9-6" />
               </svg>
               <span>waleedmaxeed63@gmail.com</span>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="copy-email-btn"
+                title="Copy email address"
+              >
+                {copied ? "Copied!" : "Copy"}
+              </button>
             </div>
             <div className="contact-detail">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">

@@ -13,8 +13,8 @@ const HIGHLIGHTS = [
   },
   
   {
-    title: "MERN Stack Focus",
-    desc: "React, Node.js, Express, and MongoDB — my primary toolkit for building apps.",
+    title: "MERN & PHP / MySQL",
+    desc: "React, Node.js, Express, MongoDB plus PHP & MySQL for versatile full-stack systems.",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
         <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />
@@ -22,8 +22,8 @@ const HIGHLIGHTS = [
     )
   },
   {
-    title: "Clean, Secure Code",
-    desc: "I care about maintainable code, proper auth, and sensible project structure.",
+    title: "AI & Automation",
+    desc: "Integrating AI workflows, smart assistants, and task automation into modern apps.",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
         <path d="M12 2 4 5v6c0 5 3.4 8.7 8 11 4.6-2.3 8-6 8-11V5l-8-3z" />
@@ -59,19 +59,17 @@ export default function About() {
             </span>
 
             <p className="about-lead">
-              I'm Waleed Akhtar — a <strong>Software Engineer</strong> who builds
-              full-stack web applications from the ground up.
+              I'm Waleed Akhtar — a <strong>Full-Stack Software Engineer</strong> who builds
+              intelligent, production-ready web applications from the ground up.
             </p>
             <p>
-              I work primarily with the <strong>MERN stack</strong> — React
-              on the frontend, Node.js and Express on the backend, and
-              MongoDB for storage — and care deeply about writing code
-              that's clean, secure, and easy to maintain.
+              I work across the <strong>MERN stack</strong> (React, Node.js, Express, MongoDB)
+              as well as <strong>PHP &amp; MySQL</strong>, designing secure backends, clean REST APIs,
+              and responsive interfaces.
             </p>
             <p>
-              Outside of MERN, I focused on smooth UX and mobile-first
-              design. I'm constantly expanding my skill set, learning new
-              technologies, and shipping new projects as I build them.
+              I also leverage <strong>AI tools and workflow automation</strong> to build faster,
+              automate repetitive processes, and ship modern user-focused products.
             </p>
           </div>
 

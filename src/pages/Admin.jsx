@@ -24,6 +24,9 @@ const emptyForm = {
   link: "",
   github: "",
   image: "",
+  architecture: "",
+  impact: "",
+  problem: "",
   order: 0
 };
 
@@ -80,6 +83,9 @@ export default function Admin() {
       link: form.link.trim(),
       github: form.github.trim(),
       image: form.image.trim(),
+      architecture: form.architecture.trim(),
+      impact: form.impact.trim(),
+      problem: form.problem.trim(),
       order: Number(form.order) || 0
     };
     try {
@@ -103,6 +109,9 @@ export default function Admin() {
       link: p.link || "",
       github: p.github || "",
       image: p.image || "",
+      architecture: p.architecture || "",
+      impact: p.impact || "",
+      problem: p.problem || "",
       order: p.order ?? 0
     });
     setEditingId(p.id);
@@ -234,6 +243,30 @@ export default function Admin() {
                   placeholder="/images/yourshot.png"
                   value={form.image}
                   onChange={(e) => setForm({ ...form, image: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label>Architecture (optional — Case Study)</label>
+                <input
+                  placeholder="e.g. React + Node.js + MongoDB"
+                  value={form.architecture}
+                  onChange={(e) => setForm({ ...form, architecture: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label>Key Impact (optional — Case Study)</label>
+                <input
+                  placeholder="e.g. 40% faster checkout & JWT security"
+                  value={form.impact}
+                  onChange={(e) => setForm({ ...form, impact: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label>Problem &amp; Solution (optional — Case Study)</label>
+                <textarea
+                  placeholder="Briefly explain the challenge and how you solved it..."
+                  value={form.problem}
+                  onChange={(e) => setForm({ ...form, problem: e.target.value })}
                 />
               </div>
               <div className="field">

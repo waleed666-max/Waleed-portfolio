@@ -1,6 +1,6 @@
 import Typewriter from "./Typewriter";
 
-export default function Hero() {
+export default function Hero({ onOpenAi }) {
   return (
     <header className="hero" id="home">
       <div className="wrap hero-flex">
@@ -9,12 +9,11 @@ export default function Hero() {
             {"// "}
             <Typewriter
               words={[
-                "MERN STACK DEVELOPER",
                 "FULL-STACK ENGINEER",
+                "MERN STACK & PHP / MYSQL",
+                "AI & AUTOMATION BUILDER",
                 "BACKEND ARCHITECT",
-                "UI/UX FOCUSED CODER",
-                "CODE. BUILD. SHIP."
-
+                "CODE. AUTOMATE. SHIP."
               ]}
             />
           </div>
@@ -22,8 +21,8 @@ export default function Hero() {
             I build things that <em>live on the web.</em>
           </h1>
           <p>
-            Full-stack developer who turns ideas into real, working products —
-            clean code, thoughtful design.
+            Full-stack developer crafting scalable web apps with MERN, PHP &amp; MySQL,
+            and AI-powered automation — clean code, thoughtful design.
           </p>
           <div className="hero-cta">
             <a href="#projects" className="btn btn-primary">
@@ -32,6 +31,9 @@ export default function Hero() {
             <a href="#contact" className="btn btn-ghost">
               Get in Touch
             </a>
+            <button type="button" onClick={onOpenAi} className="btn btn-ghost btn-ai-trigger">
+              Ask AI ✨
+            </button>
             <a href="/Waleed_Akhtar_Resume.pdf" download className="btn btn-outline">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />

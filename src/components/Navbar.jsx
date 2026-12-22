@@ -9,7 +9,7 @@ const LINKS = [
   { href: "#contact", label: "Contact" }
 ];
 
-export default function Navbar() {
+export default function Navbar({ onOpenAi, onOpenTerminal }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
@@ -59,15 +59,35 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <button
-          className="nav-toggle"
-          aria-label="Toggle menu"
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
+        <div className="nav-actions">
+          <button
+            type="button"
+            className="nav-action-pill"
+            onClick={onOpenTerminal}
+            title="Open Developer Terminal"
+            aria-label="Open Developer Terminal"
+          >
+            &gt;_
+          </button>
+          <button
+            type="button"
+            className="nav-action-pill nav-action-ai"
+            onClick={onOpenAi}
+            title="Open AI Copilot (Ctrl/Cmd + K)"
+            aria-label="Open AI Copilot"
+          >
+            ⌘K
+          </button>
+          <button
+            className="nav-toggle"
+            aria-label="Toggle menu"
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
       </div>
 
       {open && (
