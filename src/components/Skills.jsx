@@ -154,6 +154,7 @@ export default function Skills() {
               <div className="skill-panel-head">
                 <div className="skill-card-icon">{group.icon}</div>
                 <h3>{group.title}</h3>
+                <span className="skill-panel-count">{group.bars.length}</span>
               </div>
 
               <div className="bar-list">
@@ -161,7 +162,7 @@ export default function Skills() {
                   <div className="bar-item" key={s.name}>
                     <div className="bar-item-top">
                       <span>{s.name}</span>
-                      {s.tag && <span className="skill-mini-tag">{s.tag}</span>}
+                      <span className="bar-pct">{s.level}%</span>
                     </div>
                     <div className="bar-track">
                       <div

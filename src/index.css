@@ -1164,21 +1164,30 @@ footer {
   border-color: rgba(139, 124, 246, 0.4) !important;
 }
 
-/* Skill filter bar & mini tags */
+/* Skill filter bar & clean proficiency readout */
 .skill-filter-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
   margin-bottom: 24px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.skill-filter-bar::-webkit-scrollbar {
+  display: none;
 }
 .skill-filter-pill {
-  padding: 7px 15px;
-  border-radius: 999px;
-  background: var(--glass);
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--glass-border);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1187,18 +1196,22 @@ footer {
   border-color: rgba(139, 124, 246, 0.45);
 }
 .skill-filter-pill.active {
-  background: linear-gradient(120deg, rgba(139, 124, 246, 0.24), rgba(199, 112, 224, 0.18));
+  background: rgba(139, 124, 246, 0.16);
   border-color: var(--accent-violet);
   color: var(--star-white);
 }
-.skill-mini-tag {
+.skill-panel-count {
+  margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--accent-violet);
-  background: rgba(139, 124, 246, 0.12);
-  border: 1px solid rgba(139, 124, 246, 0.25);
-  padding: 2px 8px;
-  border-radius: 999px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  opacity: 0.8;
+}
+.bar-pct {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
 }
 
 /* Copy email button */
@@ -1225,19 +1238,28 @@ footer {
 }
 .case-study-btn {
   margin-left: auto;
-  background: rgba(139, 124, 246, 0.12);
-  border: 1px solid rgba(139, 124, 246, 0.3);
-  color: var(--accent-violet);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--star-white);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
   padding: 5px 11px;
-  border-radius: 999px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.case-study-btn svg {
+  width: 13px;
+  height: 13px;
+  color: var(--accent-violet);
 }
 .case-study-btn:hover {
-  background: rgba(139, 124, 246, 0.24);
-  border-color: var(--accent-violet);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
 .project-skeleton {
