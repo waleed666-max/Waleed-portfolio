@@ -162,7 +162,6 @@ export default function Skills() {
                   <div className="bar-item" key={s.name}>
                     <div className="bar-item-top">
                       <span>{s.name}</span>
-                      <span className="bar-pct">{s.level}%</span>
                     </div>
                     <div className="bar-track">
                       <div
