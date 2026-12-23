@@ -884,14 +884,82 @@ footer {
 .cert-card {
   height: 100%;
   display: flex;
-  gap: 20px;
-  align-items: flex-start;
-  background: linear-gradient(160deg, rgba(139, 124, 246, 0.05), rgba(255, 255, 255, 0.02));
+  flex-direction: column;
+  gap: 16px;
+  background: linear-gradient(160deg, rgba(139, 124, 246, 0.06), rgba(255, 255, 255, 0.02));
   border: 1px solid var(--glass-border);
   border-radius: 18px;
-  padding: 26px 28px 30px;
+  padding: 24px 26px 26px;
   box-sizing: border-box;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.cert-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.cert-head-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.cert-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cert-meta .cert-issuer {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-violet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cert-meta .cert-date {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.cert-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(111, 232, 154, 0.08);
+  border: 1px solid rgba(111, 232, 154, 0.25);
+  color: #7fdc9a;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  flex-shrink: 0;
+}
+.cert-verified-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6fe89a;
+  box-shadow: 0 0 8px #6fe89a;
+}
+.cert-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.cert-index {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  opacity: 0.75;
 }
 
 .cert-slide.is-active .cert-card {
@@ -1059,9 +1127,8 @@ footer {
 
   .cert-card {
     height: auto;
-    flex-direction: column;
     gap: 14px;
-    padding: 20px 20px 26px;
+    padding: 20px 20px 24px;
   }
   .cert-desc { font-size: 0.85rem; line-height: 1.5; }
 

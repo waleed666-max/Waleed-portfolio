@@ -126,33 +126,48 @@ useLayoutEffect(() => {
                   onClick={() => !isActive && goTo(i)}
                 >
                   <div className="cert-card">
-                    <div className="cert-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                        <circle cx="12" cy="8" r="6" />
-                        <path d="m9 13.5-1.5 7L12 18l4.5 2.5-1.5-7" />
-                      </svg>
+                    <div className="cert-head">
+                      <div className="cert-head-left">
+                        <div className="cert-icon">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                            <circle cx="12" cy="8" r="6" />
+                            <path d="m9 13.5-1.5 7L12 18l4.5 2.5-1.5-7" />
+                          </svg>
+                        </div>
+                        <div className="cert-meta">
+                          <span className="cert-issuer">{c.issuer}</span>
+                          <span className="cert-date">{c.date}</span>
+                        </div>
+                      </div>
+                      <span className="cert-verified">
+                        <span className="cert-verified-dot" />
+                        Verified
+                      </span>
                     </div>
+
                     <div className="cert-body">
                       <h3 className="cert-title">{c.title}</h3>
-                      <p className="cert-issuer">
-                        {c.issuer} <span className="cert-date">• {c.date}</span>
-                      </p>
                       <p className="cert-desc">{c.desc}</p>
 
-                      {c.link && (
-                        <a
-                          href={c.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="cert-view-btn"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          View Certificate
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M7 17L17 7M7 7h10v10" />
-                          </svg>
-                        </a>
-                      )}
+                      <div className="cert-footer">
+                        {c.link && (
+                          <a
+                            href={c.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="cert-view-btn"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            View Certificate
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M7 17L17 7M7 7h10v10" />
+                            </svg>
+                          </a>
+                        )}
+                        <span className="cert-index">
+                          0{i + 1} / 0{total}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
