@@ -61,10 +61,6 @@ export default function Certifications() {
  // NEW: sab cards ka max height nikal ke stage ko fixed height do (mobile only)
 useLayoutEffect(() => {
   function measure() {
-    if (window.innerWidth > 640) {
-      setStageHeight(null);
-      return;
-    }
     const stageEl = stageRef.current;
     if (!stageEl) return;
 
