@@ -21,23 +21,44 @@ export default function Navbar({ onOpenAi, onOpenTerminal }) {
   }, []);
 
   useEffect(() => {
-    const sections = LINKS
-      .map((l) => document.getElementById(l.href.slice(1)))
-      .filter(Boolean);
+    const ids = LINKS.map((l) => l.href.slice(1));
+    let ticking = false;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { threshold: 0.4 }
-    );
+    function updateActive() {
+      ticking = false;
+      const scrollBottom = window.innerHeight + window.scrollY;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 24) {
+        setActiveSection(ids[ids.length - 1]);
+        return;
+      }
 
-    sections.forEach((section) => observer.observe(section));
-    return () => sections.forEach((section) => observer.unobserve(section));
+      const offset = 150;
+      let current = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= offset) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateActive);
+      }
+    }
+
+    updateActive();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   return (
@@ -97,7 +118,10 @@ export default function Navbar({ onOpenAi, onOpenTerminal }) {
               key={l.href}
               href={l.href}
               className={activeSection === l.href.slice(1) ? "active" : ""}
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setActiveSection(l.href.slice(1));
+                setOpen(false);
+              }}
             >
               {l.label}
             </a>
