@@ -15,68 +15,114 @@ function hasWord(text, words) {
   return words.some((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
 }
 
+function findMentionedProject(q, projects = []) {
+  if (!Array.isArray(projects) || projects.length === 0) return null;
+  const lower = q.toLowerCase();
+  return projects.find((p) => {
+    const title = (p.title || "").toLowerCase().trim();
+    if (!title) return false;
+    if (lower.includes(title)) return true;
+    const words = title.split(/\s+/).filter((w) => w.length >= 4);
+    return words.some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lower));
+  });
+}
+
 function groundedFallback(question, projects = []) {
   const q = (question || "").trim().toLowerCase();
 
-  // 1. Greetings
-  if (hasWord(q, ["hi", "hello", "hey", "salam", "assalam", "aoa", "hola", "yo"])) {
-    return "Hello! Welcome to Waleed Akhtar's portfolio.\n\n• Role: Full-Stack Software Engineer (Pakistan)\n• Stack: MERN (React, Node, Express, MongoDB), PHP & MySQL, Firebase\n• Edge: AI Integration & Workflow Automation\n\nAsk me anything about his projects, skills, certifications, or hiring availability!";
+  // 0. Specific project inquiry (e.g. iNotebook, FoodNest, SkyCast, Daily News Hub)
+  const matchedProject = findMentionedProject(q, projects);
+  if (matchedProject) {
+    const techList = (matchedProject.tech || []).join(", ");
+    const lines = [
+      `📌 ${matchedProject.title}`,
+      matchedProject.description ? `\n${matchedProject.description}` : "",
+      techList ? `\n• Tech Stack: ${techList}` : "",
+      matchedProject.architecture ? `• Architecture: ${matchedProject.architecture}` : "",
+      matchedProject.impact ? `• Impact: ${matchedProject.impact}` : "",
+      matchedProject.link ? `• Live Demo: ${matchedProject.link}` : "",
+      matchedProject.github ? `• GitHub: ${matchedProject.github}` : ""
+    ].filter(Boolean);
+    return lines.join("\n");
   }
 
-  // 2. Availability / Hiring / Freelance / Rates
-  if (hasWord(q, ["hire", "available", "availability", "job", "freelance", "work", "open", "remote", "rate", "price", "cost", "budget", "book"])) {
-    return "Yes, Waleed is actively open to new opportunities!\n\n• Full-Time / Remote Roles: Full-Stack, Frontend (React), or Backend (Node/PHP)\n• Freelance & Contract: Web apps, custom dashboards, API integrations & AI automation\n• Direct Contact: waleedmaxeed63@gmail.com\n\nYou can also use the Contact form below or click Copy Email.";
+  // 1. Thanks / Closing
+  if (hasWord(q, ["thanks", "thank", "shukriya", "thx", "awesome", "great", "nice", "good", "cool", "bye"])) {
+    return "You're welcome! Let me know if you'd like to explore Waleed's projects, check his tech stack, or send him a message via the Contact form.";
   }
 
-  // 3. Contact / Email / Socials / Location
+  // 2. Greetings (English + Urdu/Roman Urdu)
+  if (hasWord(q, ["hi", "hello", "hey", "salam", "assalam", "aoa", "hola", "yo", "kia", "kya", "kaise", "kesy"])) {
+    if (hasWord(q, ["kaise", "kesy"]) && !hasWord(q, ["kaam", "banate", "build"])) {
+      return "I'm doing great, thanks for asking! I'm Waleed Core AI — ask me anything about Waleed Akhtar's MERN, PHP/MySQL, AI & Automation work, projects, or hiring.";
+    }
+    return "Hello! Welcome to Waleed Akhtar's portfolio.\n\n• Role: Full-Stack Software Engineer (Pakistan)\n• Core Stack: MERN (React, Node, Express, MongoDB), PHP & MySQL, Firebase\n• 2027 Edge: AI Integration & Workflow Automation\n\nAsk me anything about his projects, skills, services, or availability!";
+  }
+
+  // 3. Services / What can Waleed build / E-commerce / SaaS / Dashboards
+  if (hasWord(q, ["service", "services", "saas", "ecommerce", "dashboard", "website", "webapp", "app", "crm", "cms", "landing", "custom", "banwana", "karna"])) {
+    return "Here is what Waleed can build for you end-to-end:\n\n• Full-Stack Web Apps: SaaS dashboards, admin panels, portals & e-commerce (MERN or PHP/MySQL)\n• Real-Time Systems: Firebase/Firestore live apps & role-based auth (JWT / Sessions)\n• AI & Automation: Custom AI chatbots, API integrations, webhooks & automated workflows\n• Deployment: Production hosting on Vercel/cloud with clean, responsive UI.";
+  }
+
+  // 4. Availability / Hiring / Freelance / Rates / Timeline
+  if (hasWord(q, ["hire", "available", "availability", "job", "freelance", "work", "open", "remote", "rate", "price", "cost", "budget", "timeline", "time", "charge", "paisa", "book"])) {
+    return "Yes, Waleed is actively open to full-time, remote, and freelance opportunities!\n\n• Engagement: Full-time roles, contract builds, or MVP development\n• Turnaround: Fast, milestone-based delivery with clean code\n• Direct Contact: waleedmaxeed63@gmail.com\n\nShare your project scope or role details in the Contact section below to get started.";
+  }
+
+  // 5. Contact / Email / Socials / Location
   if (hasWord(q, ["contact", "email", "mail", "reach", "phone", "linkedin", "github", "location", "where", "pakistan", "city"])) {
-    return "Here is how you can reach Waleed Akhtar (based in Pakistan):\n\n• Email: waleedmaxeed63@gmail.com\n• GitHub: github.com/waleed666-max\n• LinkedIn: linkedin.com/in/waleed-akhtar-682892284\n\nUse the Contact section at the bottom of the page to send a verified message directly.";
+    return "You can reach Waleed Akhtar (based in Pakistan) via:\n\n• Email: waleedmaxeed63@gmail.com\n• GitHub: github.com/waleed666-max\n• LinkedIn: linkedin.com/in/waleed-akhtar-682892284\n\nUse the Contact form at the bottom of the page to send a verified message directly.";
   }
 
-  // 4. Resume / CV
+  // 6. Resume / CV
   if (hasWord(q, ["resume", "cv", "download", "pdf"])) {
-    return "You can download Waleed's latest resume PDF directly from the Hero section ('Download Resume' button) at the top of this page. It covers his MERN, PHP/MySQL, AI automation work, and certifications.";
+    return "You can download Waleed's latest Resume PDF directly from the Hero section ('Download Resume' button) at the top of the page. It includes his MERN, PHP/MySQL, AI automation work, and certifications.";
   }
 
-  // 5. PHP & MySQL specifically
-  if (hasWord(q, ["php", "mysql", "sql", "laravel", "xampp"])) {
-    return "Yes! Alongside the MERN stack, Waleed builds full-stack web applications with PHP & MySQL:\n\n• Relational database design, joins & optimized SQL queries\n• Server-side PHP logic, session/auth handling & CRUD backends\n• Clean integration with responsive frontends.";
+  // 7. Authentication / Security / Backend architecture
+  if (hasWord(q, ["auth", "authentication", "security", "jwt", "login", "role", "rbac", "middleware", "protect", "encryption"])) {
+    return "Waleed implements production-grade authentication and backend security:\n\n• Stateless JWT authentication & protected Express/Node middleware\n• PHP session-based auth & prepared SQL statements against injection\n• Firebase Auth + Firestore rules for real-time admin dashboards\n• Input validation & serverless email verification (like /api/contact on this site).";
   }
 
-  // 6. AI & Automation specifically
-  if (hasWord(q, ["ai", "automation", "automate", "llm", "gemini", "openai", "gpt", "chatbot", "agent", "prompt", "workflow", "webhook"])) {
-    return "Waleed brings practical AI & Automation capabilities:\n\n• AI API Integration: Embedding LLMs & smart copilots into web apps\n• Workflow Automation: Connecting APIs, webhooks & background tasks\n• AI-Assisted Engineering: Rapid prototyping, debugging & shipping faster.";
+  // 8. PHP & MySQL specifically
+  if (hasWord(q, ["php", "mysql", "sql", "laravel", "xampp", "relational"])) {
+    return "Yes! Alongside the MERN stack, Waleed builds full-stack web applications with PHP & MySQL:\n\n• Relational database schema design, foreign keys & optimized SQL queries\n• Server-side PHP business logic, session auth & REST/CRUD backends\n• Clean integration with responsive frontend interfaces.";
   }
 
-  // 7. MERN / Frontend / Backend / Database / Full-Stack
-  if (hasWord(q, ["mern", "react", "node", "nodejs", "express", "mongodb", "mongoose", "firebase", "firestore", "jwt", "api", "frontend", "backend", "stack", "skills", "tech"])) {
-    return "Waleed's core engineering stack:\n\n• Frontend: React 19, JavaScript (ES6+), HTML5/CSS3, Bootstrap\n• Backend: Node.js, Express.js, PHP, REST APIs, JWT Auth\n• Databases: MongoDB, MySQL, Mongoose, Firebase / Firestore\n• AI & Tools: AI Workflows, Git/GitHub, Chrome DevTools, Postman, Vercel.";
+  // 9. AI & Automation specifically
+  if (hasWord(q, ["ai", "automation", "automate", "llm", "gemini", "openai", "gpt", "claude", "chatbot", "agent", "prompt", "workflow", "webhook"])) {
+    return "Waleed builds practical AI & Automation solutions:\n\n• AI API Integration: Embedding LLMs (Gemini/OpenAI) & smart copilots into web apps\n• Workflow Automation: Connecting APIs, webhooks & automated pipelines\n• AI-Assisted Engineering: Rapid prototyping, code quality & faster shipping.";
   }
 
-  // 8. Projects / Portfolio / Case Studies
+  // 10. MERN / Frontend / Backend / Database / Full-Stack
+  if (hasWord(q, ["mern", "react", "node", "nodejs", "express", "mongodb", "mongoose", "firebase", "firestore", "api", "frontend", "backend", "stack", "skills", "tech", "css", "html", "javascript", "js", "bootstrap"])) {
+    return "Waleed's core full-stack engineering toolkit:\n\n• Frontend: React 19, JavaScript (ES6+), HTML5/CSS3, Bootstrap, Responsive UI\n• Backend: Node.js, Express.js, PHP, REST APIs, JWT Auth\n• Databases: MongoDB, MySQL, Mongoose, Firebase / Firestore\n• AI & Tools: AI Workflows, Git/GitHub, Chrome DevTools, Postman, Vercel.";
+  }
+
+  // 11. Projects / Portfolio / Case Studies
   if (hasWord(q, ["project", "projects", "work", "built", "build", "demo", "portfolio", "case"])) {
     if (projects.length > 0) {
       const list = projects
-        .slice(0, 5)
+        .slice(0, 6)
         .map((p) => `• ${p.title}${p.tech?.length ? ` (${p.tech.slice(0, 3).join(", ")})` : ""}`)
         .join("\n");
-      return `Waleed currently has ${projects.length} live projects on his portfolio:\n\n${list}\n\nClick any project card in the Projects section to open its full Architecture & Case Study drawer!`;
+      return `Waleed has ${projects.length} live projects on his portfolio:\n\n${list}\n\nYou can ask me about any specific project by name, or click its card in the Projects section to open the Case Study drawer!`;
     }
-    return "Waleed builds full-stack MERN, PHP/MySQL, and Firebase web apps — including this real-time Firestore portfolio with a protected Admin dashboard. Scroll to the Projects section and click any card for its Case Study.";
+    return "Waleed builds full-stack MERN, PHP/MySQL, and Firebase web apps — including this real-time Firestore portfolio with a protected Admin CMS. Scroll to Projects and click any card for its Case Study.";
   }
 
-  // 9. Certifications / Education / Learning
-  if (hasWord(q, ["cert", "certs", "certificate", "certification", "certifications", "meta", "coursera", "navttc", "google", "devtools", "education", "study"])) {
+  // 12. Certifications / Education / Learning
+  if (hasWord(q, ["cert", "certs", "certificate", "certification", "certifications", "meta", "coursera", "navttc", "google", "devtools", "education", "study", "degree"])) {
     return "Waleed holds 3 verified credentials:\n\n• Meta Front-End Developer (Meta via Coursera, Nov 2025)\n• Web Development — NAVTTC (PM's IT Training Program, Sep–Nov 2025)\n• Chrome DevTools User (Google Developer Program, Jan 2026)";
   }
 
-  // 10. Who is Waleed / About / Experience / Why hire
-  if (hasWord(q, ["who", "waleed", "about", "bio", "experience", "why", "introduce", "intro", "yourself"])) {
-    return "Waleed Akhtar is a Full-Stack Software Engineer from Pakistan.\n\n• Builds end-to-end apps with MERN Stack, PHP & MySQL, and Firebase\n• Integrates AI & workflow automation for modern 2027-ready products\n• Certified by Meta, NAVTTC, and Google Developer Program\n• Focused on clean, secure code and smooth user experience.";
+  // 13. Who is Waleed / About / Why hire
+  if (hasWord(q, ["who", "waleed", "about", "bio", "experience", "why", "introduce", "intro", "yourself", "strength", "best", "kaun", "kon"])) {
+    return "Waleed Akhtar is a Full-Stack Software Engineer from Pakistan.\n\n• Builds end-to-end products with MERN Stack, PHP & MySQL, and Firebase\n• Integrates AI & workflow automation for modern 2027-ready apps\n• Certified by Meta, NAVTTC, and Google Developer Program\n• Focused on clean architecture, security, and polished UX.";
   }
 
-  // 11. Catch-all helpful response
-  return `Great question! Here's a quick overview of Waleed Akhtar:\n\n• Role: Full-Stack Software Engineer (MERN · PHP/MySQL · AI & Automation)\n• Projects: ${projects.length > 0 ? `${projects.length} live projects (click any card for Case Study)` : "Full-stack & real-time Firebase apps"}\n• Credentials: Meta Front-End, NAVTTC & Google Chrome DevTools\n• Contact: waleedmaxeed63@gmail.com\n\nTry asking about his MERN/PHP skills, AI automation, projects, or hiring availability!`;
+  // 14. Smart catch-all for any other question
+  return `Here's how Waleed Akhtar can help with "${question.trim().slice(0, 60)}":\n\n• Engineering Stack: MERN (React, Node, Express, MongoDB), PHP & MySQL, Firebase\n• Capabilities: Custom web apps, REST APIs, JWT/session auth & AI automation\n• Live Proof: ${projects.length > 0 ? `${projects.length} live projects in the Projects section` : "Full-stack & real-time apps"}\n• Contact: waleedmaxeed63@gmail.com\n\nAsk about a specific project (e.g. "${projects[0]?.title || "iNotebook"}"), tech stack, or hiring!`;
 }
 
 export default async function handler(req, res) {
@@ -84,7 +130,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
-  const { question, projects = [] } = req.body || {};
+  const { question, projects = [], history = [] } = req.body || {};
   if (!question || typeof question !== "string" || question.trim().length < 1) {
     return res.status(400).json({ error: "Please enter a valid question." });
   }
@@ -99,15 +145,27 @@ export default async function handler(req, res) {
 
   try {
     const projectSummary = (projects || [])
-      .slice(0, 8)
-      .map((p) => `- ${p.title}: ${p.description} (Tech: ${(p.tech || []).join(", ")})`)
+      .slice(0, 10)
+      .map(
+        (p) =>
+          `- ${p.title}: ${p.description} | Tech: ${(p.tech || []).join(", ")}${p.architecture ? ` | Arch: ${p.architecture}` : ""}${p.impact ? ` | Impact: ${p.impact}` : ""}`
+      )
       .join("\n");
 
-    const prompt = `You are Waleed Core AI, Waleed Akhtar's portfolio assistant. Answer concisely, helpfully, and accurately using the facts below (if a visitor asks a general tech/hiring question, answer it helpfully in context of Waleed's skills). Use clean bullet points where helpful.
+    const recentHistory = (Array.isArray(history) ? history : [])
+      .slice(-6)
+      .map((m) => `${m.role === "user" ? "Visitor" : "Waleed AI"}: ${m.text}`)
+      .join("\n");
+
+    const prompt = `You are Waleed Core AI, Waleed Akhtar's intelligent portfolio assistant.
+Answer ANY question the visitor asks — whether about Waleed's skills, projects, services, hiring, pricing approach, or general web/AI engineering questions — clearly, concisely, and helpfully. Always stay accurate to Waleed's real profile below (never invent fake companies or metrics). If the user writes in Roman Urdu or Urdu, reply naturally in clear English or matching friendly tone. Use clean bullet points when listing items.
 
 ${WALEED_PROFILE}
 Live Projects:
 ${projectSummary || "See portfolio projects section."}
+
+Recent Conversation:
+${recentHistory || "None"}
 
 Visitor Question: ${question.trim()}`;
 
@@ -118,7 +176,7 @@ Visitor Question: ${question.trim()}`;
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 240, temperature: 0.45 }
+          generationConfig: { maxOutputTokens: 300, temperature: 0.5 }
         })
       }
     );

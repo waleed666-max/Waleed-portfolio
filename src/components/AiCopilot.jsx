@@ -11,7 +11,7 @@ const QUICK_PROMPTS = [
 const INITIAL_MESSAGE = {
   role: "ai",
   text:
-    "⚡ Welcome! I am Waleed Core AI (v2.7), Waleed Akhtar's portfolio intelligence assistant.\n\n" +
+    "⚡ Welcome! I am Waleed Core AI (v2.7), Waleed Akhtar's portfolio assistant.\n\n" +
     "• Full-Stack Mastery: MERN Stack (React, Node, Express, MongoDB) & PHP / MySQL\n" +
     "• 2027 Edge: AI Integration, Prompt Workflows & Task Automation\n" +
     "• Verified Credentials: Meta Front-End, NAVTTC & Google DevTools\n\n" +
@@ -22,8 +22,30 @@ function hasWord(text, words) {
   return words.some((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
 }
 
+function findMentionedProject(q, projects = []) {
+  const lower = q.toLowerCase();
+  return projects.find((p) => {
+    const title = (p.title || "").toLowerCase().trim();
+    if (!title) return false;
+    if (lower.includes(title)) return true;
+    const words = title.split(/\s+/).filter((w) => w.length >= 4);
+    return words.some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lower));
+  });
+}
+
 function localAnswer(question, projects = []) {
   const q = (question || "").trim().toLowerCase();
+  const matched = findMentionedProject(q, projects);
+  if (matched) {
+    const tech = (matched.tech || []).join(", ");
+    return [
+      `📌 ${matched.title}`,
+      matched.description ? `\n${matched.description}` : "",
+      tech ? `\n• Tech Stack: ${tech}` : "",
+      matched.architecture ? `• Architecture: ${matched.architecture}` : "",
+      matched.impact ? `• Impact: ${matched.impact}` : ""
+    ].filter(Boolean).join("\n");
+  }
   if (hasWord(q, ["hi", "hello", "hey", "salam", "assalam", "aoa"])) {
     return "Hello! Welcome to Waleed's portfolio. Ask me about his MERN, PHP/MySQL, AI & Automation work, projects, or hiring availability!";
   }
@@ -40,9 +62,9 @@ function localAnswer(question, projects = []) {
     return "Core Stack:\n• Frontend: React 19, JS (ES6+), HTML/CSS, Bootstrap\n• Backend: Node.js, Express, PHP, REST APIs, JWT\n• DB: MongoDB, MySQL, Firestore.";
   }
   if (hasWord(q, ["project", "projects", "work", "demo"])) {
-    const names = projects.slice(0, 4).map((p) => `• ${p.title}`).join("\n");
+    const names = projects.slice(0, 5).map((p) => `• ${p.title}`).join("\n");
     return names
-      ? `Live projects on this portfolio:\n${names}\n\nClick any card in Projects to open its Case Study!`
+      ? `Live projects on this portfolio:\n${names}\n\nAsk about any project by name or click its card in Projects!`
       : "Scroll to the Projects section and click any card to view its Architecture & Case Study.";
   }
   if (hasWord(q, ["cert", "certs", "certification", "certifications", "meta", "navttc", "google"])) {
@@ -91,6 +113,7 @@ export default function AiCopilot({ open, onOpen, onClose, onOpenTerminal, proje
     const q = qText.trim();
     if (!q || loading) return;
 
+    const historySnapshot = messages.slice(-6);
     setMessages((prev) => [...prev, { role: "user", text: q }]);
     setInput("");
     setLoading(true);
@@ -101,10 +124,15 @@ export default function AiCopilot({ open, onOpen, onClose, onOpenTerminal, proje
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question: q,
+          history: historySnapshot,
           projects: projects.map((p) => ({
             title: p.title,
             description: p.description,
-            tech: p.tech || []
+            tech: p.tech || [],
+            architecture: p.architecture || "",
+            impact: p.impact || "",
+            link: p.link || "",
+            github: p.github || ""
           }))
         })
       });
@@ -143,7 +171,6 @@ export default function AiCopilot({ open, onOpen, onClose, onOpenTerminal, proje
 
       {open && (
         <section className="chat-dock" role="dialog" aria-label="Waleed Core AI Chat">
-          {/* Top macOS-style Header */}
           <div className="chat-dock-head">
             <div className="chat-dock-title-wrap">
               <div className="term-dots chat-dots">
@@ -195,27 +222,35 @@ export default function AiCopilot({ open, onOpen, onClose, onOpenTerminal, proje
             </div>
           </div>
 
-          {/* Status Strip */}
           <div className="chat-status-strip">
             <span>⚡ MERN · PHP/MySQL · AI</span>
             <span className="chat-status-right">Instant · Smart Engine</span>
           </div>
 
-          {/* Messages */}
           <div className="chat-dock-body" ref={scrollRef}>
             {messages.map((m, idx) => (
               <div key={idx} className={`chat-bubble ${m.role === "user" ? "is-user" : "is-ai"}`}>
+                <span className="chat-bubble-role">
+                  {m.role === "user" ? "You" : "Waleed AI"}
+                </span>
                 <p>{m.text}</p>
               </div>
             ))}
             {loading && (
               <div className="chat-bubble is-ai">
-                <p className="chat-typing">Thinking…</p>
+                <span className="chat-bubble-role">Waleed AI</span>
+                <p className="chat-typing">
+                  <span className="typing-dots">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  Thinking…
+                </p>
               </div>
             )}
           </div>
 
-          {/* Quick Prompt Strip */}
           <div className="chat-quick-strip">
             {QUICK_PROMPTS.map((p) => (
               <button
@@ -229,7 +264,6 @@ export default function AiCopilot({ open, onOpen, onClose, onOpenTerminal, proje
             ))}
           </div>
 
-          {/* Input Bar */}
           <form
             className="chat-input-bar"
             onSubmit={(e) => {
@@ -242,7 +276,7 @@ export default function AiCopilot({ open, onOpen, onClose, onOpenTerminal, proje
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about skills, PHP, MERN, projects, hiring..."
+              placeholder="Ask about skills, projects, PHP, AI, hiring..."
             />
             <button
               type="submit"
