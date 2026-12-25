@@ -15,6 +15,12 @@ function hasWord(text, words) {
   return words.some((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
 }
 
+function isRomanUrdu(text) {
+  return /\b(kaisy|kaise|kesy|kaisa|kaisi|kya|kia|kon|kaun|mujhy|mujhe|mjhe|chaye|chahiye|batao|btado|banwana|karwana|miljeye|miljayega|mil|haan|han|jee|shukriya|theek|acha|haal|hum|tum|aap|mera|meri|apna|kuch|nahi|nhi|karo|bhai|yaar|yar|assalam|asslam|asalam|salam|aoa)\b/i.test(
+    text
+  );
+}
+
 function findMentionedProject(q, projects = []) {
   if (!Array.isArray(projects) || projects.length === 0) return null;
   const lower = q.toLowerCase();
@@ -23,18 +29,37 @@ function findMentionedProject(q, projects = []) {
     if (!title) return false;
     if (lower.includes(title)) return true;
     const words = title.split(/\s+/).filter((w) => w.length >= 4);
-    return words.some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lower));
+    return words.some((w) =>
+      new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lower)
+    );
   });
 }
 
-function groundedFallback(question, projects = []) {
-  const q = (question || "").trim().toLowerCase();
+function trySimpleMath(q) {
+  const match = q.match(/^\s*(?:what is|calculate|solve)?\s*(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)\s*\??\s*$/i);
+  if (!match) return null;
+  const a = Number(match[1]);
+  const op = match[2];
+  const b = Number(match[3]);
+  if (op === "/" && b === 0) return "Cannot divide by zero.";
+  const res = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : a / b;
+  return `${a} ${op} ${b} = ${Number.isInteger(res) ? res : res.toFixed(4).replace(/\.?0+$/, "")}`;
+}
 
-  // 0. Specific project inquiry by name (e.g. iNotebook, FoodNest, SkyCast, Daily News Hub)
+function groundedFallback(question, projects = []) {
+  const raw = (question || "").trim();
+  const q = raw.toLowerCase();
+  const roman = isRomanUrdu(q);
+
+  // 0. Math
+  const mathAns = trySimpleMath(q);
+  if (mathAns) return mathAns;
+
+  // 1. Specific portfolio project by name
   const matchedProject = findMentionedProject(q, projects);
   if (matchedProject) {
     const techList = (matchedProject.tech || []).join(", ");
-    const lines = [
+    return [
       `📌 ${matchedProject.title}`,
       matchedProject.description ? `\n${matchedProject.description}` : "",
       techList ? `\n• Tech Stack: ${techList}` : "",
@@ -42,111 +67,147 @@ function groundedFallback(question, projects = []) {
       matchedProject.impact ? `• Impact: ${matchedProject.impact}` : "",
       matchedProject.link ? `• Live Demo: ${matchedProject.link}` : "",
       matchedProject.github ? `• GitHub: ${matchedProject.github}` : ""
-    ].filter(Boolean);
-    return lines.join("\n");
+    ]
+      .filter(Boolean)
+      .join("\n");
   }
 
-  // 1. Salam / Islamic greetings
+  // 2. Salam / Greetings
   if (/assalam|asslam|asalam|\bsalam\b|\baoa\b|walaikum/i.test(q)) {
-    return "Walaikum Assalam! Welcome to Waleed Akhtar's portfolio. I'm doing great — tell me what you're looking for (a new project, hiring Waleed, or checking his skills & work)?";
+    return roman
+      ? "Walaikum Assalam! Main bilkul theek hoon. Batayein main aapki kya madad kar sakta hoon — project, coding, ya Waleed ke baare mein kuch poochna hai?"
+      : "Walaikum Assalam! Welcome to Waleed Akhtar's portfolio. How can I help you today?";
   }
 
-  // 2. "How are you" / "Kaisy ho" / "Waleed kaisa hai"
   if (/kaisy ho|kaise ho|kesy ho|kya haal|how are you|how r u|whats up|what's up/i.test(q)) {
-    return "Main bilkul theek hoon, shukriya! I'm Waleed Core AI — how can I help you today? You can ask about hiring Waleed, starting a project, or exploring his tech stack.";
-  }
-  if (/waleed kaisa|kaisa hai waleed|kaisa ha waleed|how is waleed/i.test(q)) {
-    return "Waleed bilkul theek hain aur naye projects aur full-stack opportunities ke liye available hain! He's a dedicated Full-Stack Engineer (MERN, PHP/MySQL, AI & Automation) focused on clean, reliable work.";
+    return roman
+      ? "Main bilkul theek hoon, shukriya! Aap batayein, kis cheez mein help chahiye?"
+      : "I'm doing great, thanks for asking! How can I help you today — with a project, a tech question, or Waleed's work?";
   }
 
-  // 3. Project Request / Want to build a project ("i want a project", "mujhy aik project chaye", "project banwana")
+  if (/waleed kaisa|kaisa hai waleed|kaisa ha waleed|how is waleed/i.test(q)) {
+    return roman
+      ? "Waleed bilkul theek hain aur naye projects aur full-stack opportunities ke liye available hain! Wo MERN, PHP/MySQL aur AI automation par kaam karte hain."
+      : "Waleed is doing great and is actively open to new full-stack projects and engineering roles!";
+  }
+
+  // 3. Project Request / Want to build a project
   if (
-    /want a project|need a project|want to build|need a website|need an app|build me|make a website|project chaye|project chahiye|project banwana|kaam karwana|mil jaye|mil jayega|miljeye|hire you|for my project/i.test(q) ||
+    /want a project|need a project|want to build|need a website|need an app|build me|make a website|project chaye|project chahiye|project banwana|kaam karwana|mil jaye|mil jayega|miljeye|hire you|for my project/i.test(
+      q
+    ) ||
     (hasWord(q, ["want", "need", "chaye", "chahiye", "banwana", "karwana", "create", "develop"]) &&
       hasWord(q, ["project", "website", "app", "webapp", "site", "saas", "dashboard", "bot", "chatbot", "system"]))
   ) {
-    return "Jee bilkul, mil jayega! Waleed builds custom websites, full-stack web apps (MERN & PHP/MySQL), dashboards, and AI automation.\n\n• Share your idea or requirements in the Contact form below\n• Or email directly: waleedmaxeed63@gmail.com\n\nTell me what kind of project you need and I can guide you!";
+    return roman
+      ? "Jee bilkul, mil jayega! Waleed custom websites, full-stack web apps (MERN & PHP/MySQL), dashboards aur AI automation banate hain.\n\n• Neeche Contact form mein apni details bhejein\n• Ya direct email karein: waleedmaxeed63@gmail.com"
+      : "Yes, definitely! Waleed builds custom websites, full-stack web apps (MERN & PHP/MySQL), dashboards, and AI automation.\n\n• Share your requirements in the Contact form below\n• Or email directly: waleedmaxeed63@gmail.com\n\nTell me what kind of project you have in mind!";
   }
 
-  // 4. Short affirmations ("jee", "haan", "yes", "ok", "acha")
+  // 4. Short affirmations
   if (hasWord(q, ["jee", "ji", "haan", "han", "yes", "ok", "okay", "acha", "theek", "sure", "alright"]) && q.split(/\s+/).length <= 3) {
-    return "Great! Let me know what you'd like to do next — share your project details, ask about Waleed's MERN/PHP/AI skills, or message him at waleedmaxeed63@gmail.com.";
+    return roman
+      ? "Theek hai! Aap apna sawal ya project idea share karein, ya waleedmaxeed63@gmail.com par rabta karein."
+      : "Sounds good! Feel free to share your question or project details, or reach out at waleedmaxeed63@gmail.com.";
   }
 
-  // 5. Thanks / Closing
-  if (hasWord(q, ["thanks", "thank", "shukriya", "thx", "awesome", "great", "nice", "good", "cool", "bye"])) {
-    return "You're welcome! Let me know if you'd like to explore Waleed's projects, check his tech stack, or send him a message via the Contact form.";
+  // 5. Thanks / Jokes / Casual / AI Identity
+  if (hasWord(q, ["thanks", "thank", "shukriya", "thx", "awesome", "great", "nice", "cool", "bye"])) {
+    return roman
+      ? "Shukriya! Agar aur koi sawal ho toh zaroor poochein."
+      : "You're welcome! Let me know if there's anything else I can help you with.";
+  }
+  if (/who made you|who built you|who created you|what are you|your name/i.test(q)) {
+    return "I'm Waleed Core AI, built by Waleed Akhtar to assist visitors with his portfolio, project inquiries, and general tech questions.";
+  }
+  if (/joke|funny/i.test(q)) {
+    return "Why do programmers prefer dark mode? Because light attracts bugs!";
+  }
+  if (/date|today|day is it/i.test(q)) {
+    return `Today's date (UTC) is ${new Date().toUTCString().slice(0, 16)}.`;
   }
 
-  // 6. General Greetings
+  // 6. General Tech / Coding Knowledge Q&A (Idar udar ke tech sawal)
+  if (/what is mern|mern stack|explain mern/i.test(q)) {
+    return "MERN stands for MongoDB (NoSQL database), Express.js (backend framework), React (frontend UI library), and Node.js (JavaScript runtime). It lets developers build full-stack web apps using JavaScript end-to-end.";
+  }
+  if (/what is react|why react/i.test(q)) {
+    return "React is a component-based JavaScript library for building fast, interactive user interfaces using a virtual DOM and reusable state-driven components.";
+  }
+  if (/php vs node|node vs php|mern vs php/i.test(q)) {
+    return "Node.js/MERN excels at real-time, event-driven apps and single-language JS stacks, while PHP + MySQL is battle-tested for relational data, rapid server-rendered apps, and traditional hosting. Waleed works comfortably with both!";
+  }
+  if (/sql vs nosql|mysql vs mongodb|mongodb vs mysql/i.test(q)) {
+    return "MySQL (SQL) uses structured tables and strict relations — great for financial/relational data. MongoDB (NoSQL) stores flexible JSON-like documents — great for rapid iteration and unstructured data.";
+  }
+  if (/what is rest|rest api|what is an api|\bapi\b/i.test(q) && !hasWord(q, ["waleed", "skills", "stack"])) {
+    return "An API (Application Programming Interface) lets different software systems talk to each other. A REST API uses standard HTTP methods (GET, POST, PUT, DELETE) and JSON to exchange data cleanly between frontend and backend.";
+  }
+  if (/what is jwt|json web token/i.test(q)) {
+    return "JWT (JSON Web Token) is a compact, cryptographically signed token used for stateless authentication — the server verifies the token on each request without storing session state in memory.";
+  }
+
+  // 7. General Greetings
   if (hasWord(q, ["hi", "hello", "hey", "hola", "yo"])) {
-    return "Hello! Welcome to Waleed Akhtar's portfolio.\n\n• Role: Full-Stack Software Engineer (Pakistan)\n• Core Stack: MERN (React, Node, Express, MongoDB), PHP & MySQL, Firebase\n• 2027 Edge: AI Integration & Workflow Automation\n\nAsk me anything about his projects, skills, services, or availability!";
+    return "Hello! Welcome to Waleed Akhtar's portfolio. Ask me about his MERN, PHP/MySQL, AI & Automation work, projects, hiring, or any general tech question!";
   }
 
-  // 3. Services / What can Waleed build / E-commerce / SaaS / Dashboards
-  if (hasWord(q, ["service", "services", "saas", "ecommerce", "dashboard", "website", "webapp", "app", "crm", "cms", "landing", "custom", "banwana", "karna"])) {
-    return "Here is what Waleed can build for you end-to-end:\n\n• Full-Stack Web Apps: SaaS dashboards, admin panels, portals & e-commerce (MERN or PHP/MySQL)\n• Real-Time Systems: Firebase/Firestore live apps & role-based auth (JWT / Sessions)\n• AI & Automation: Custom AI chatbots, API integrations, webhooks & automated workflows\n• Deployment: Production hosting on Vercel/cloud with clean, responsive UI.";
+  // 8. Portfolio-specific intents
+  if (hasWord(q, ["service", "services", "saas", "ecommerce", "dashboard", "website", "webapp", "crm", "cms", "landing", "custom", "banwana"])) {
+    return "Waleed builds end-to-end web solutions:\n\n• Full-Stack Web Apps: SaaS dashboards, admin panels, portals & e-commerce (MERN or PHP/MySQL)\n• Real-Time Systems: Firebase/Firestore live apps & role-based auth\n• AI & Automation: Custom AI chatbots, API integrations, webhooks & workflows.";
   }
 
-  // 4. Availability / Hiring / Freelance / Rates / Timeline
-  if (hasWord(q, ["hire", "available", "availability", "job", "freelance", "work", "open", "remote", "rate", "price", "cost", "budget", "timeline", "time", "charge", "paisa", "book"])) {
-    return "Yes, Waleed is actively open to full-time, remote, and freelance opportunities!\n\n• Engagement: Full-time roles, contract builds, or MVP development\n• Turnaround: Fast, milestone-based delivery with clean code\n• Direct Contact: waleedmaxeed63@gmail.com\n\nShare your project scope or role details in the Contact section below to get started.";
+  if (hasWord(q, ["hire", "available", "availability", "job", "freelance", "work", "open", "remote", "rate", "price", "cost", "budget", "timeline", "charge", "paisa"])) {
+    return "Yes, Waleed is open to full-time, remote, and freelance opportunities!\n\n• Engagement: Full-time roles, contract builds, or MVP development\n• Direct Contact: waleedmaxeed63@gmail.com\n\nShare your project scope or role details in the Contact form below.";
   }
 
-  // 5. Contact / Email / Socials / Location
   if (hasWord(q, ["contact", "email", "mail", "reach", "phone", "linkedin", "github", "location", "where", "pakistan", "city"])) {
-    return "You can reach Waleed Akhtar (based in Pakistan) via:\n\n• Email: waleedmaxeed63@gmail.com\n• GitHub: github.com/waleed666-max\n• LinkedIn: linkedin.com/in/waleed-akhtar-682892284\n\nUse the Contact form at the bottom of the page to send a verified message directly.";
+    return "You can reach Waleed Akhtar (Pakistan) via:\n\n• Email: waleedmaxeed63@gmail.com\n• GitHub: github.com/waleed666-max\n• LinkedIn: linkedin.com/in/waleed-akhtar-682892284";
   }
 
-  // 6. Resume / CV
   if (hasWord(q, ["resume", "cv", "download", "pdf"])) {
-    return "You can download Waleed's latest Resume PDF directly from the Hero section ('Download Resume' button) at the top of the page. It includes his MERN, PHP/MySQL, AI automation work, and certifications.";
+    return "You can download Waleed's Resume PDF directly from the Hero section ('Download Resume' button) at the top of the page.";
   }
 
-  // 7. Authentication / Security / Backend architecture
-  if (hasWord(q, ["auth", "authentication", "security", "jwt", "login", "role", "rbac", "middleware", "protect", "encryption"])) {
-    return "Waleed implements production-grade authentication and backend security:\n\n• Stateless JWT authentication & protected Express/Node middleware\n• PHP session-based auth & prepared SQL statements against injection\n• Firebase Auth + Firestore rules for real-time admin dashboards\n• Input validation & serverless email verification (like /api/contact on this site).";
+  if (hasWord(q, ["auth", "authentication", "security", "jwt", "login", "role", "rbac", "middleware"])) {
+    return "Waleed implements production-grade auth & security: JWT middleware in Node/Express, PHP session & prepared SQL queries, Firebase Auth rules, and serverless email verification.";
   }
 
-  // 8. PHP & MySQL specifically
-  if (hasWord(q, ["php", "mysql", "sql", "laravel", "xampp", "relational"])) {
-    return "Yes! Alongside the MERN stack, Waleed builds full-stack web applications with PHP & MySQL:\n\n• Relational database schema design, foreign keys & optimized SQL queries\n• Server-side PHP business logic, session auth & REST/CRUD backends\n• Clean integration with responsive frontend interfaces.";
+  if (hasWord(q, ["php", "mysql", "sql", "laravel", "xampp"])) {
+    return "Yes! Alongside MERN, Waleed builds full-stack apps with PHP & MySQL — relational schemas, optimized SQL queries, session auth, and CRUD backends.";
   }
 
-  // 9. AI & Automation specifically
   if (hasWord(q, ["ai", "automation", "automate", "llm", "gemini", "openai", "gpt", "claude", "chatbot", "agent", "prompt", "workflow", "webhook"])) {
-    return "Waleed builds practical AI & Automation solutions:\n\n• AI API Integration: Embedding LLMs (Gemini/OpenAI) & smart copilots into web apps\n• Workflow Automation: Connecting APIs, webhooks & automated pipelines\n• AI-Assisted Engineering: Rapid prototyping, code quality & faster shipping.";
+    return "Waleed integrates AI APIs, prompt workflows, webhooks, and task automation into modern web apps to help teams and products move faster.";
   }
 
-  // 10. MERN / Frontend / Backend / Database / Full-Stack
-  if (hasWord(q, ["mern", "react", "node", "nodejs", "express", "mongodb", "mongoose", "firebase", "firestore", "api", "frontend", "backend", "stack", "skills", "tech", "css", "html", "javascript", "js", "bootstrap"])) {
-    return "Waleed's core full-stack engineering toolkit:\n\n• Frontend: React 19, JavaScript (ES6+), HTML5/CSS3, Bootstrap, Responsive UI\n• Backend: Node.js, Express.js, PHP, REST APIs, JWT Auth\n• Databases: MongoDB, MySQL, Mongoose, Firebase / Firestore\n• AI & Tools: AI Workflows, Git/GitHub, Chrome DevTools, Postman, Vercel.";
+  if (hasWord(q, ["mern", "react", "node", "nodejs", "express", "mongodb", "mongoose", "firebase", "firestore", "frontend", "backend", "stack", "skills", "tech"])) {
+    return "Waleed's core stack:\n\n• Frontend: React 19, JavaScript (ES6+), HTML5/CSS3, Bootstrap\n• Backend: Node.js, Express.js, PHP, REST APIs, JWT Auth\n• Databases: MongoDB, MySQL, Mongoose, Firebase / Firestore\n• AI & Tools: AI Workflows, Git/GitHub, Chrome DevTools, Postman, Vercel.";
   }
 
-  // 11. Projects / Portfolio / Case Studies
   if (hasWord(q, ["project", "projects", "work", "built", "build", "demo", "portfolio", "case"])) {
     if (projects.length > 0) {
       const list = projects
         .slice(0, 6)
         .map((p) => `• ${p.title}${p.tech?.length ? ` (${p.tech.slice(0, 3).join(", ")})` : ""}`)
         .join("\n");
-      return `Waleed has ${projects.length} live projects on his portfolio:\n\n${list}\n\nYou can ask me about any specific project by name, or click its card in the Projects section to open the Case Study drawer!`;
+      return `Waleed has ${projects.length} live projects on his portfolio:\n\n${list}\n\nAsk about any project by name, or click its card in Projects to open the Case Study!`;
     }
-    return "Waleed builds full-stack MERN, PHP/MySQL, and Firebase web apps — including this real-time Firestore portfolio with a protected Admin CMS. Scroll to Projects and click any card for its Case Study.";
+    return "Scroll to the Projects section and click any card to view its full Architecture & Case Study.";
   }
 
-  // 12. Certifications / Education / Learning
-  if (hasWord(q, ["cert", "certs", "certificate", "certification", "certifications", "meta", "coursera", "navttc", "google", "devtools", "education", "study", "degree"])) {
-    return "Waleed holds 3 verified credentials:\n\n• Meta Front-End Developer (Meta via Coursera, Nov 2025)\n• Web Development — NAVTTC (PM's IT Training Program, Sep–Nov 2025)\n• Chrome DevTools User (Google Developer Program, Jan 2026)";
+  if (hasWord(q, ["cert", "certs", "certificate", "certification", "certifications", "meta", "coursera", "navttc", "google", "devtools"])) {
+    return "Waleed holds 3 verified credentials:\n\n• Meta Front-End Developer (Coursera, Nov 2025)\n• Web Development — NAVTTC (Sep–Nov 2025)\n• Chrome DevTools User (Google Developer Program, Jan 2026)";
   }
 
-  // 13. Who is Waleed / About / Why hire
-  if (hasWord(q, ["who", "waleed", "about", "bio", "experience", "why", "introduce", "intro", "yourself", "strength", "best", "kaun", "kon"])) {
-    return "Waleed Akhtar is a Full-Stack Software Engineer from Pakistan.\n\n• Builds end-to-end products with MERN Stack, PHP & MySQL, and Firebase\n• Integrates AI & workflow automation for modern 2027-ready apps\n• Certified by Meta, NAVTTC, and Google Developer Program\n• Focused on clean architecture, security, and polished UX.";
+  if (hasWord(q, ["who", "waleed", "about", "bio", "experience", "why", "introduce", "intro"])) {
+    return "Waleed Akhtar is a Full-Stack Software Engineer from Pakistan building with MERN, PHP & MySQL, Firebase, and AI automation — certified by Meta, NAVTTC, and Google.";
   }
 
-  // 14. Smart catch-all for any other question
-  return `Here's how Waleed Akhtar can help with "${question.trim().slice(0, 60)}":\n\n• Engineering Stack: MERN (React, Node, Express, MongoDB), PHP & MySQL, Firebase\n• Capabilities: Custom web apps, REST APIs, JWT/session auth & AI automation\n• Live Proof: ${projects.length > 0 ? `${projects.length} live projects in the Projects section` : "Full-stack & real-time apps"}\n• Contact: waleedmaxeed63@gmail.com\n\nAsk about a specific project (e.g. "${projects[0]?.title || "iNotebook"}"), tech stack, or hiring!`;
+  // 9. Honest, helpful fallback for completely open-ended off-topic questions
+  return roman
+    ? `Abhi main portfolio + tech questions ke liye grounded mode par chal raha hoon. "${raw.slice(0, 50)}" jaise har open-ended sawal ka jawab dene ke liye Vercel mein GEMINI_API_KEY add karein — ya mujhse coding, MERN, PHP, AI ya Waleed ke projects ke baare mein poochein!`
+    : `I'm currently running in fast grounded mode (portfolio & tech knowledge). To unlock full open-ended answers for "${raw.slice(0, 50)}", add a free GEMINI_API_KEY in Vercel Environment Variables — or ask me about web dev, MERN, PHP/MySQL, AI automation, or Waleed's projects!`;
 }
 
 export default async function handler(req, res) {
@@ -181,8 +242,11 @@ export default async function handler(req, res) {
       .map((m) => `${m.role === "user" ? "Visitor" : "Waleed AI"}: ${m.text}`)
       .join("\n");
 
-    const prompt = `You are Waleed Core AI, Waleed Akhtar's intelligent portfolio assistant.
-Answer ANY question the visitor asks — whether about Waleed's skills, projects, services, hiring, pricing approach, or general web/AI engineering questions — clearly, concisely, and helpfully. Always stay accurate to Waleed's real profile below (never invent fake companies or metrics). If the user writes in Roman Urdu or Urdu, reply naturally in clear English or matching friendly tone. Use clean bullet points when listing items.
+    const prompt = `You are Waleed Core AI, a smart, helpful assistant on Waleed Akhtar's developer portfolio.
+Rules:
+1. Answer ANY question the user asks — whether about Waleed's portfolio, hiring/projects, coding/tech concepts, or general everyday questions.
+2. ALWAYS match the user's language: if the user writes in English, reply strictly in English; if the user writes in Roman Urdu or Urdu, reply naturally in Roman Urdu/Urdu.
+3. For facts about Waleed, stay accurate to the profile and projects below (never invent fake companies or metrics).
 
 ${WALEED_PROFILE}
 Live Projects:
@@ -200,7 +264,7 @@ Visitor Question: ${question.trim()}`;
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 300, temperature: 0.5 }
+          generationConfig: { maxOutputTokens: 350, temperature: 0.6 }
         })
       }
     );

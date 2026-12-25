@@ -33,8 +33,15 @@ function findMentionedProject(q, projects = []) {
   });
 }
 
+function isRomanUrdu(text) {
+  return /\b(kaisy|kaise|kesy|kaisa|kaisi|kya|kia|kon|kaun|mujhy|mujhe|mjhe|chaye|chahiye|batao|btado|banwana|karwana|miljeye|miljayega|mil|haan|han|jee|shukriya|theek|acha|haal|hum|tum|aap|mera|meri|apna|kuch|nahi|nhi|karo|bhai|yaar|yar|assalam|asslam|asalam|salam|aoa)\b/i.test(
+    text
+  );
+}
+
 function localAnswer(question, projects = []) {
   const q = (question || "").trim().toLowerCase();
+  const roman = isRomanUrdu(q);
   const matched = findMentionedProject(q, projects);
   if (matched) {
     const tech = (matched.tech || []).join(", ");
@@ -47,23 +54,33 @@ function localAnswer(question, projects = []) {
     ].filter(Boolean).join("\n");
   }
   if (/assalam|asslam|asalam|\bsalam\b|\baoa\b|walaikum/i.test(q)) {
-    return "Walaikum Assalam! Welcome to Waleed's portfolio — how can I help you today (a new project, hiring Waleed, or checking his skills)?";
+    return roman
+      ? "Walaikum Assalam! Main bilkul theek hoon. Batayein main aapki kya madad kar sakta hoon?"
+      : "Walaikum Assalam! Welcome to Waleed's portfolio — how can I help you today?";
   }
   if (/kaisy ho|kaise ho|kesy ho|kya haal|how are you|how r u/i.test(q)) {
-    return "Main bilkul theek hoon, shukriya! Ask me anything about Waleed's work, skills, or starting a project.";
+    return roman
+      ? "Main bilkul theek hoon, shukriya! Aap batayein, kis cheez mein help chahiye?"
+      : "I'm doing great, thanks for asking! How can I help you today?";
   }
   if (/waleed kaisa|kaisa hai waleed|kaisa ha waleed|how is waleed/i.test(q)) {
-    return "Waleed bilkul theek hain aur naye projects aur full-stack roles ke liye available hain! (MERN · PHP/MySQL · AI & Automation)";
+    return roman
+      ? "Waleed bilkul theek hain aur naye projects aur full-stack roles ke liye available hain!"
+      : "Waleed is doing great and is actively open to new full-stack projects and engineering roles!";
   }
   if (
     /want a project|need a project|want to build|need a website|need an app|project chaye|project chahiye|project banwana|mil jaye|mil jayega|miljeye/i.test(q) ||
     (hasWord(q, ["want", "need", "chaye", "chahiye", "banwana", "karwana"]) &&
       hasWord(q, ["project", "website", "app", "webapp", "site", "saas", "dashboard"]))
   ) {
-    return "Jee bilkul, mil jayega! Waleed builds custom websites, MERN & PHP/MySQL apps, dashboards, and AI automation.\n\n• Share your requirements in the Contact form below\n• Or email: waleedmaxeed63@gmail.com";
+    return roman
+      ? "Jee bilkul, mil jayega! Waleed custom websites, MERN & PHP/MySQL apps, dashboards aur AI automation banate hain.\n\n• Contact form mein details bhejein ya email karein: waleedmaxeed63@gmail.com"
+      : "Yes, definitely! Waleed builds custom websites, MERN & PHP/MySQL apps, dashboards, and AI automation.\n\n• Share your requirements in the Contact form below\n• Or email: waleedmaxeed63@gmail.com";
   }
   if (hasWord(q, ["jee", "ji", "haan", "han", "yes", "ok", "okay", "acha", "theek"]) && q.split(/\s+/).length <= 3) {
-    return "Great! Feel free to share your project idea, ask about Waleed's skills, or reach him at waleedmaxeed63@gmail.com.";
+    return roman
+      ? "Theek hai! Apna sawal ya project idea share karein, ya waleedmaxeed63@gmail.com par rabta karein."
+      : "Sounds good! Feel free to share your question or project details, or email waleedmaxeed63@gmail.com.";
   }
   if (hasWord(q, ["hi", "hello", "hey"])) {
     return "Hello! Welcome to Waleed's portfolio. Ask me about his MERN, PHP/MySQL, AI & Automation work, projects, or hiring availability!";
