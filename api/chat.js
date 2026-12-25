@@ -16,7 +16,7 @@ function hasWord(text, words) {
 }
 
 function isRomanUrdu(text) {
-  return /\b(kaisy|kaise|kesy|kaisa|kaisi|kya|kia|kon|kaun|mujhy|mujhe|mjhe|chaye|chahiye|batao|btado|banwana|karwana|miljeye|miljayega|mil|haan|han|jee|shukriya|theek|acha|haal|hum|tum|aap|mera|meri|apna|kuch|nahi|nhi|karo|bhai|yaar|yar|assalam|asslam|asalam|salam|aoa)\b/i.test(
+  return /\b(kaisy|kaise|kesy|kaisa|kaisi|kesa|kesi|kya|kia|kiya|kon|kaun|mujhy|mujhe|mjhe|chaye|chahiye|batao|btao|btado|banwana|karwana|miljeye|miljayega|mil|haan|han|jee|shukriya|theek|thik|acha|haal|hall|hal|hum|tum|aap|mera|meri|apna|kuch|nahi|nhi|karo|bhai|yaar|yar|assalam|asslam|asalam|salam|aoa|kidhar|kahan|kab|kyun|kyu|he|hain)\b/i.test(
     text
   );
 }
@@ -79,7 +79,7 @@ function groundedFallback(question, projects = []) {
       : "Walaikum Assalam! Welcome to Waleed Akhtar's portfolio. How can I help you today?";
   }
 
-  if (/kaisy ho|kaise ho|kesy ho|kya haal|how are you|how r u|whats up|what's up/i.test(q)) {
+  if (/kaisy ho|kaise ho|kesy ho|kya haal|kiya hall|kiya hal|kya hal|kia haal|kia hall|how are you|how r u|whats up|what's up/i.test(q)) {
     return roman
       ? "Main bilkul theek hoon, shukriya! Aap batayein, kis cheez mein help chahiye?"
       : "I'm doing great, thanks for asking! How can I help you today — with a project, a tech question, or Waleed's work?";
@@ -204,10 +204,10 @@ function groundedFallback(question, projects = []) {
     return "Waleed Akhtar is a Full-Stack Software Engineer from Pakistan building with MERN, PHP & MySQL, Firebase, and AI automation — certified by Meta, NAVTTC, and Google.";
   }
 
-  // 9. Honest, helpful fallback for completely open-ended off-topic questions
+  // 9. Clean, professional fallback (never expose internal config/API keys)
   return roman
-    ? `Abhi main portfolio + tech questions ke liye grounded mode par chal raha hoon. "${raw.slice(0, 50)}" jaise har open-ended sawal ka jawab dene ke liye Vercel mein GEMINI_API_KEY add karein — ya mujhse coding, MERN, PHP, AI ya Waleed ke projects ke baare mein poochein!`
-    : `I'm currently running in fast grounded mode (portfolio & tech knowledge). To unlock full open-ended answers for "${raw.slice(0, 50)}", add a free GEMINI_API_KEY in Vercel Environment Variables — or ask me about web dev, MERN, PHP/MySQL, AI automation, or Waleed's projects!`;
+    ? "Aap Waleed ke MERN Stack, PHP/MySQL, AI Automation, live projects, ya naya project banwane ke baare mein kuch bhi pooch sakte hain — ya seedha waleedmaxeed63@gmail.com par rabta karein!"
+    : "I'd be happy to help! You can ask me about Waleed's MERN Stack, PHP & MySQL, AI & Automation work, his live projects, certifications, or starting a new project (waleedmaxeed63@gmail.com).";
 }
 
 export default async function handler(req, res) {

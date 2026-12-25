@@ -34,7 +34,7 @@ function findMentionedProject(q, projects = []) {
 }
 
 function isRomanUrdu(text) {
-  return /\b(kaisy|kaise|kesy|kaisa|kaisi|kya|kia|kon|kaun|mujhy|mujhe|mjhe|chaye|chahiye|batao|btado|banwana|karwana|miljeye|miljayega|mil|haan|han|jee|shukriya|theek|acha|haal|hum|tum|aap|mera|meri|apna|kuch|nahi|nhi|karo|bhai|yaar|yar|assalam|asslam|asalam|salam|aoa)\b/i.test(
+  return /\b(kaisy|kaise|kesy|kaisa|kaisi|kesa|kesi|kya|kia|kiya|kon|kaun|mujhy|mujhe|mjhe|chaye|chahiye|batao|btao|btado|banwana|karwana|miljeye|miljayega|mil|haan|han|jee|shukriya|theek|thik|acha|haal|hall|hal|hum|tum|aap|mera|meri|apna|kuch|nahi|nhi|karo|bhai|yaar|yar|assalam|asslam|asalam|salam|aoa|he|hain)\b/i.test(
     text
   );
 }
@@ -58,7 +58,7 @@ function localAnswer(question, projects = []) {
       ? "Walaikum Assalam! Main bilkul theek hoon. Batayein main aapki kya madad kar sakta hoon?"
       : "Walaikum Assalam! Welcome to Waleed's portfolio — how can I help you today?";
   }
-  if (/kaisy ho|kaise ho|kesy ho|kya haal|how are you|how r u/i.test(q)) {
+  if (/kaisy ho|kaise ho|kesy ho|kya haal|kiya hall|kiya hal|kya hal|kia haal|kia hall|how are you|how r u/i.test(q)) {
     return roman
       ? "Main bilkul theek hoon, shukriya! Aap batayein, kis cheez mein help chahiye?"
       : "I'm doing great, thanks for asking! How can I help you today?";
