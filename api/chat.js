@@ -30,7 +30,7 @@ function findMentionedProject(q, projects = []) {
 function groundedFallback(question, projects = []) {
   const q = (question || "").trim().toLowerCase();
 
-  // 0. Specific project inquiry (e.g. iNotebook, FoodNest, SkyCast, Daily News Hub)
+  // 0. Specific project inquiry by name (e.g. iNotebook, FoodNest, SkyCast, Daily News Hub)
   const matchedProject = findMentionedProject(q, projects);
   if (matchedProject) {
     const techList = (matchedProject.tech || []).join(", ");
@@ -46,16 +46,40 @@ function groundedFallback(question, projects = []) {
     return lines.join("\n");
   }
 
-  // 1. Thanks / Closing
+  // 1. Salam / Islamic greetings
+  if (/assalam|asslam|asalam|\bsalam\b|\baoa\b|walaikum/i.test(q)) {
+    return "Walaikum Assalam! Welcome to Waleed Akhtar's portfolio. I'm doing great — tell me what you're looking for (a new project, hiring Waleed, or checking his skills & work)?";
+  }
+
+  // 2. "How are you" / "Kaisy ho" / "Waleed kaisa hai"
+  if (/kaisy ho|kaise ho|kesy ho|kya haal|how are you|how r u|whats up|what's up/i.test(q)) {
+    return "Main bilkul theek hoon, shukriya! I'm Waleed Core AI — how can I help you today? You can ask about hiring Waleed, starting a project, or exploring his tech stack.";
+  }
+  if (/waleed kaisa|kaisa hai waleed|kaisa ha waleed|how is waleed/i.test(q)) {
+    return "Waleed bilkul theek hain aur naye projects aur full-stack opportunities ke liye available hain! He's a dedicated Full-Stack Engineer (MERN, PHP/MySQL, AI & Automation) focused on clean, reliable work.";
+  }
+
+  // 3. Project Request / Want to build a project ("i want a project", "mujhy aik project chaye", "project banwana")
+  if (
+    /want a project|need a project|want to build|need a website|need an app|build me|make a website|project chaye|project chahiye|project banwana|kaam karwana|mil jaye|mil jayega|miljeye|hire you|for my project/i.test(q) ||
+    (hasWord(q, ["want", "need", "chaye", "chahiye", "banwana", "karwana", "create", "develop"]) &&
+      hasWord(q, ["project", "website", "app", "webapp", "site", "saas", "dashboard", "bot", "chatbot", "system"]))
+  ) {
+    return "Jee bilkul, mil jayega! Waleed builds custom websites, full-stack web apps (MERN & PHP/MySQL), dashboards, and AI automation.\n\n• Share your idea or requirements in the Contact form below\n• Or email directly: waleedmaxeed63@gmail.com\n\nTell me what kind of project you need and I can guide you!";
+  }
+
+  // 4. Short affirmations ("jee", "haan", "yes", "ok", "acha")
+  if (hasWord(q, ["jee", "ji", "haan", "han", "yes", "ok", "okay", "acha", "theek", "sure", "alright"]) && q.split(/\s+/).length <= 3) {
+    return "Great! Let me know what you'd like to do next — share your project details, ask about Waleed's MERN/PHP/AI skills, or message him at waleedmaxeed63@gmail.com.";
+  }
+
+  // 5. Thanks / Closing
   if (hasWord(q, ["thanks", "thank", "shukriya", "thx", "awesome", "great", "nice", "good", "cool", "bye"])) {
     return "You're welcome! Let me know if you'd like to explore Waleed's projects, check his tech stack, or send him a message via the Contact form.";
   }
 
-  // 2. Greetings (English + Urdu/Roman Urdu)
-  if (hasWord(q, ["hi", "hello", "hey", "salam", "assalam", "aoa", "hola", "yo", "kia", "kya", "kaise", "kesy"])) {
-    if (hasWord(q, ["kaise", "kesy"]) && !hasWord(q, ["kaam", "banate", "build"])) {
-      return "I'm doing great, thanks for asking! I'm Waleed Core AI — ask me anything about Waleed Akhtar's MERN, PHP/MySQL, AI & Automation work, projects, or hiring.";
-    }
+  // 6. General Greetings
+  if (hasWord(q, ["hi", "hello", "hey", "hola", "yo"])) {
     return "Hello! Welcome to Waleed Akhtar's portfolio.\n\n• Role: Full-Stack Software Engineer (Pakistan)\n• Core Stack: MERN (React, Node, Express, MongoDB), PHP & MySQL, Firebase\n• 2027 Edge: AI Integration & Workflow Automation\n\nAsk me anything about his projects, skills, services, or availability!";
   }
 

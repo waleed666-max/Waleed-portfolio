@@ -46,7 +46,26 @@ function localAnswer(question, projects = []) {
       matched.impact ? `• Impact: ${matched.impact}` : ""
     ].filter(Boolean).join("\n");
   }
-  if (hasWord(q, ["hi", "hello", "hey", "salam", "assalam", "aoa"])) {
+  if (/assalam|asslam|asalam|\bsalam\b|\baoa\b|walaikum/i.test(q)) {
+    return "Walaikum Assalam! Welcome to Waleed's portfolio — how can I help you today (a new project, hiring Waleed, or checking his skills)?";
+  }
+  if (/kaisy ho|kaise ho|kesy ho|kya haal|how are you|how r u/i.test(q)) {
+    return "Main bilkul theek hoon, shukriya! Ask me anything about Waleed's work, skills, or starting a project.";
+  }
+  if (/waleed kaisa|kaisa hai waleed|kaisa ha waleed|how is waleed/i.test(q)) {
+    return "Waleed bilkul theek hain aur naye projects aur full-stack roles ke liye available hain! (MERN · PHP/MySQL · AI & Automation)";
+  }
+  if (
+    /want a project|need a project|want to build|need a website|need an app|project chaye|project chahiye|project banwana|mil jaye|mil jayega|miljeye/i.test(q) ||
+    (hasWord(q, ["want", "need", "chaye", "chahiye", "banwana", "karwana"]) &&
+      hasWord(q, ["project", "website", "app", "webapp", "site", "saas", "dashboard"]))
+  ) {
+    return "Jee bilkul, mil jayega! Waleed builds custom websites, MERN & PHP/MySQL apps, dashboards, and AI automation.\n\n• Share your requirements in the Contact form below\n• Or email: waleedmaxeed63@gmail.com";
+  }
+  if (hasWord(q, ["jee", "ji", "haan", "han", "yes", "ok", "okay", "acha", "theek"]) && q.split(/\s+/).length <= 3) {
+    return "Great! Feel free to share your project idea, ask about Waleed's skills, or reach him at waleedmaxeed63@gmail.com.";
+  }
+  if (hasWord(q, ["hi", "hello", "hey"])) {
     return "Hello! Welcome to Waleed's portfolio. Ask me about his MERN, PHP/MySQL, AI & Automation work, projects, or hiring availability!";
   }
   if (hasWord(q, ["hire", "available", "availability", "job", "freelance", "work", "open", "remote", "rate", "price"])) {
@@ -230,15 +249,11 @@ export default function AiCopilot({ open, onOpen, onClose, onOpenTerminal, proje
           <div className="chat-dock-body" ref={scrollRef}>
             {messages.map((m, idx) => (
               <div key={idx} className={`chat-bubble ${m.role === "user" ? "is-user" : "is-ai"}`}>
-                <span className="chat-bubble-role">
-                  {m.role === "user" ? "You" : "Waleed AI"}
-                </span>
                 <p>{m.text}</p>
               </div>
             ))}
             {loading && (
               <div className="chat-bubble is-ai">
-                <span className="chat-bubble-role">Waleed AI</span>
                 <p className="chat-typing">
                   <span className="typing-dots">
                     <i />

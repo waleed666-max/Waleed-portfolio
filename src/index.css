@@ -1667,21 +1667,11 @@ footer {
 }
 
 .chat-bubble {
-  max-width: 90%;
-  padding: 10px 13px 11px;
-  border-radius: 14px;
+  max-width: 86%;
+  padding: 9px 13px;
+  border-radius: 15px;
   font-size: 0.83rem;
-  line-height: 1.55;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.chat-bubble-role {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  opacity: 0.72;
+  line-height: 1.5;
 }
 .chat-bubble p {
   white-space: pre-line;
@@ -1692,23 +1682,17 @@ footer {
   align-self: flex-start;
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(139, 124, 246, 0.24);
-  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
   color: var(--star-white);
-}
-.chat-bubble.is-ai .chat-bubble-role {
-  color: var(--accent-violet);
 }
 .chat-bubble.is-user {
   align-self: flex-end;
   background: linear-gradient(120deg, var(--accent-violet), var(--accent-magenta));
-  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+  padding: 8px 14px;
   color: #fff;
   font-weight: 500;
-  box-shadow: 0 6px 20px rgba(139, 124, 246, 0.25);
-}
-.chat-bubble.is-user .chat-bubble-role {
-  color: rgba(255, 255, 255, 0.85);
-  text-align: right;
+  box-shadow: 0 4px 14px rgba(139, 124, 246, 0.24);
 }
 .chat-typing {
   color: var(--accent-violet);
