@@ -24,6 +24,7 @@ const emptyForm = {
   link: "",
   github: "",
   image: "",
+  buyLabel: "",
   architecture: "",
   impact: "",
   problem: "",
@@ -83,6 +84,7 @@ export default function Admin() {
       link: form.link.trim(),
       github: form.github.trim(),
       image: form.image.trim(),
+      buyLabel: form.buyLabel.trim(),
       architecture: form.architecture.trim(),
       impact: form.impact.trim(),
       problem: form.problem.trim(),
@@ -109,6 +111,7 @@ export default function Admin() {
       link: p.link || "",
       github: p.github || "",
       image: p.image || "",
+      buyLabel: p.buyLabel || "",
       architecture: p.architecture || "",
       impact: p.impact || "",
       problem: p.problem || "",
@@ -243,6 +246,14 @@ export default function Admin() {
                   placeholder="/images/yourshot.png"
                   value={form.image}
                   onChange={(e) => setForm({ ...form, image: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label>Buy Button Label (optional — e.g. Buy Store)</label>
+                <input
+                  placeholder="Leave empty if not for sale, or type: Buy Store"
+                  value={form.buyLabel}
+                  onChange={(e) => setForm({ ...form, buyLabel: e.target.value })}
                 />
               </div>
               <div className="field">

@@ -3,7 +3,7 @@ import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "../firebase";
 import ProjectCard from "./ProjectCard";
 
-export default function Projects({ onProjectsLoaded }) {
+export default function Projects({ onProjectsLoaded, onBuyProject }) {
   const [projects, setProjects] = useState([]);
   const [status, setStatus] = useState("loading"); // loading | ready | error
   const [selected, setSelected] = useState(null);
@@ -72,7 +72,12 @@ export default function Projects({ onProjectsLoaded }) {
         {status === "ready" && projects.length > 0 && (
           <div className="projects-grid">
             {projects.map((p) => (
-              <ProjectCard key={p.id} project={p} onOpenCaseStudy={setSelected} />
+              <ProjectCard
+                key={p.id}
+                project={p}
+                onOpenCaseStudy={setSelected}
+                onBuyProject={onBuyProject}
+              />
             ))}
           </div>
         )}
@@ -143,6 +148,19 @@ export default function Projects({ onProjectsLoaded }) {
             </div>
 
             <div className="case-drawer-actions">
+              {selected.buyLabel && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    const proj = selected;
+                    setSelected(null);
+                    onBuyProject?.(proj);
+                  }}
+                >
+                  {selected.buyLabel} →
+                </button>
+              )}
               {selected.link && (
                 <a
                   href={selected.link}

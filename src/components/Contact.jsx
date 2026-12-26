@@ -1,10 +1,18 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export default function Contact() {
+export default function Contact({ prefillInquiry }) {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState({ text: "", color: "" });
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
+  const nameInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!prefillInquiry?.text) return;
+    setForm((prev) => ({ ...prev, message: prefillInquiry.text }));
+    setStatus({ text: "", color: "" });
+    setTimeout(() => nameInputRef.current?.focus(), 450);
+  }, [prefillInquiry]);
 
   function handleCopyEmail() {
     navigator.clipboard?.writeText("waleedmaxeed63@gmail.com");
@@ -144,6 +152,7 @@ async function handleSubmit(e) {
               <div className="field">
                 <label htmlFor="name">Name</label>
                 <input
+                  ref={nameInputRef}
                   type="text"
                   id="name"
                   name="name"

@@ -1,5 +1,5 @@
-export default function ProjectCard({ project, onOpenCaseStudy }) {
-  const { title, description, tech = [], link, github, image } = project;
+export default function ProjectCard({ project, onOpenCaseStudy, onBuyProject }) {
+  const { title, description, tech = [], link, github, image, buyLabel } = project;
 
   return (
     <article
@@ -30,6 +30,16 @@ export default function ProjectCard({ project, onOpenCaseStudy }) {
               <span className="live-dot" />
               Live Demo →
             </a>
+          )}
+          {buyLabel && (
+            <button
+              type="button"
+              className="buy-store-link"
+              onClick={() => onBuyProject?.(project)}
+            >
+              <span className="buy-dot" />
+              {buyLabel} →
+            </button>
           )}
           {github && (
             <a href={github} target="_blank" rel="noopener noreferrer">

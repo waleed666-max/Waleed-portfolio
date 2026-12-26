@@ -2017,3 +2017,34 @@ footer {
   color: var(--star-white);
   border-color: var(--accent-violet);
 }
+
+
+/* Buy Store CTA Button on Project Card */
+.buy-store-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(245, 185, 66, 0.1);
+  border: 1px solid rgba(245, 185, 66, 0.36);
+  color: #f7c97e;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.buy-store-link:hover {
+  background: rgba(245, 185, 66, 0.2);
+  border-color: #f7c97e;
+  transform: translateY(-1px);
+}
+.buy-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f7c97e;
+  box-shadow: 0 0 8px rgba(247, 201, 126, 0.85);
+  flex-shrink: 0;
+}

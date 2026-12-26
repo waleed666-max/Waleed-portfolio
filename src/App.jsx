@@ -15,9 +15,19 @@ export default function App() {
   const [projects, setProjects] = useState([]);
   const [aiOpen, setAiOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [prefillInquiry, setPrefillInquiry] = useState(null);
 
   const handleProjectsLoaded = useCallback((list) => {
     setProjects(list);
+  }, []);
+
+  const handleBuyProject = useCallback((project) => {
+    const title = project?.title || "E-Commerce Store";
+    setPrefillInquiry({
+      seq: Date.now(),
+      text: `Hi Waleed, I'm interested in buying "${title}". Please share pricing, demo access, and setup details.`
+    });
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   }, []);
 
   return (
@@ -29,10 +39,10 @@ export default function App() {
       />
       <Hero onOpenAi={() => setAiOpen(true)} />
       <About />
-      <Projects onProjectsLoaded={handleProjectsLoaded} />
+      <Projects onProjectsLoaded={handleProjectsLoaded} onBuyProject={handleBuyProject} />
       <Skills />
       <Certifications />
-      <Contact />
+      <Contact prefillInquiry={prefillInquiry} />
       <Footer />
       <AiCopilot
         open={aiOpen}
