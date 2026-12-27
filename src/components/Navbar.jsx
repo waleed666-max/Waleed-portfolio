@@ -9,10 +9,35 @@ const LINKS = [
   { href: "#contact", label: "Contact" }
 ];
 
+const THEMES = [
+  { id: "violet", label: "Nebula Violet" },
+  { id: "cyan", label: "Cyber Cyan" },
+  { id: "gold", label: "Solar Gold" }
+];
+
 export default function Navbar({ onOpenAi, onOpenTerminal }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [themeIndex, setThemeIndex] = useState(() => {
+    const saved = localStorage.getItem("space-theme");
+    const idx = THEMES.findIndex((t) => t.id === saved);
+    return idx >= 0 ? idx : 0;
+  });
+
+  useEffect(() => {
+    const theme = THEMES[themeIndex];
+    if (theme.id === "violet") {
+      delete document.documentElement.dataset.theme;
+    } else {
+      document.documentElement.dataset.theme = theme.id;
+    }
+    localStorage.setItem("space-theme", theme.id);
+  }, [themeIndex]);
+
+  function cycleTheme() {
+    setThemeIndex((i) => (i + 1) % THEMES.length);
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -81,6 +106,13 @@ export default function Navbar({ onOpenAi, onOpenTerminal }) {
         </nav>
 
         <div className="nav-actions">
+          <button
+            type="button"
+            className={`theme-orb orb-${THEMES[themeIndex].id}`}
+            onClick={cycleTheme}
+            title={`Theme: ${THEMES[themeIndex].label} (click to switch)`}
+            aria-label={`Switch theme (current: ${THEMES[themeIndex].label})`}
+          />
           <button
             type="button"
             className="nav-action-pill"

@@ -10,6 +10,7 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import AiCopilot from "./components/AiCopilot";
 import TerminalModal from "./components/TerminalModal";
+import SpotlightEffect from "./components/SpotlightEffect";
 
 export default function App() {
   const [projects, setProjects] = useState([]);
@@ -33,6 +34,7 @@ export default function App() {
   return (
     <>
       <Starfield />
+      <SpotlightEffect />
       <Navbar
         onOpenAi={() => setAiOpen(true)}
         onOpenTerminal={() => setTerminalOpen(true)}
