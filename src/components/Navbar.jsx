@@ -17,7 +17,42 @@ export default function Navbar({ onOpenAi, onOpenTerminal }) {
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    function handleNavClick(e, href) {
+    if (!href.startsWith("#")) return;
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+
+    e.preventDefault();
+    setActiveSection(href.slice(1));
+    setOpen(false);
+
+    const startY = window.scrollY;
+    const navbarOffset = href === "#home" ? 0 : 88;
+    const targetY = Math.max(0, target.getBoundingClientRect().top + startY - navbarOffset);
+    const distance = targetY - startY;
+    const duration = Math.min(750, Math.max(380, Math.abs(distance) * 0.45));
+    let startTime = null;
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function step(timestamp) {
+      if (!startTime) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        window.history.replaceState(null, "", href);
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -55,11 +90,81 @@ export default function Navbar({ onOpenAi, onOpenTerminal }) {
     updateActive();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
+    function handleNavClick(e, href) {
+    if (!href.startsWith("#")) return;
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+
+    e.preventDefault();
+    setActiveSection(href.slice(1));
+    setOpen(false);
+
+    const startY = window.scrollY;
+    const navbarOffset = href === "#home" ? 0 : 88;
+    const targetY = Math.max(0, target.getBoundingClientRect().top + startY - navbarOffset);
+    const distance = targetY - startY;
+    const duration = Math.min(750, Math.max(380, Math.abs(distance) * 0.45));
+    let startTime = null;
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function step(timestamp) {
+      if (!startTime) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        window.history.replaceState(null, "", href);
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
   }, []);
+
+  function handleNavClick(e, href) {
+    if (!href.startsWith("#")) return;
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+
+    e.preventDefault();
+    setActiveSection(href.slice(1));
+    setOpen(false);
+
+    const startY = window.scrollY;
+    const navbarOffset = href === "#home" ? 0 : 88;
+    const targetY = Math.max(0, target.getBoundingClientRect().top + startY - navbarOffset);
+    const distance = targetY - startY;
+    const duration = Math.min(750, Math.max(380, Math.abs(distance) * 0.45));
+    let startTime = null;
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function step(timestamp) {
+      if (!startTime) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        window.history.replaceState(null, "", href);
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
 
   return (
     <div className={`navbar-float ${scrolled ? "scrolled" : ""}`}>
@@ -74,6 +179,7 @@ export default function Navbar({ onOpenAi, onOpenTerminal }) {
               key={l.href}
               href={l.href}
               className={activeSection === l.href.slice(1) ? "active" : ""}
+              onClick={(e) => handleNavClick(e, l.href)}
             >
               {l.label}
             </a>
@@ -118,10 +224,7 @@ export default function Navbar({ onOpenAi, onOpenTerminal }) {
               key={l.href}
               href={l.href}
               className={activeSection === l.href.slice(1) ? "active" : ""}
-              onClick={() => {
-                setActiveSection(l.href.slice(1));
-                setOpen(false);
-              }}
+              onClick={(e) => handleNavClick(e, l.href)}
             >
               {l.label}
             </a>
